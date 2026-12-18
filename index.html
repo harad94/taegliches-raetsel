@@ -3,793 +3,841 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Silben-Salat – Das tägliche Worträtsel</title>
+<title>EXIT – Das tägliche Zimmer</title>
 <style>
-  :root {
-    --bg: #0f0e17;
-    --surface: #1a1825;
-    --surface-2: #252231;
-    --border: #3a3550;
-    --text: #fffffe;
-    --text-dim: #a7a9be;
-    --accent: #ff8906;
-    --accent-hover: #ff9f3a;
-    --correct: #2cb67d;
-    --correct-dim: #1e8a5f;
-    --wrong: #e53170;
-    --wrong-dim: #b02055;
-    --locked: #7f5af0;
-    --locked-dim: #5c3fc4;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 16px;
-  }
-
-  header {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
-  }
-
-  h1 {
-    font-size: 1.4rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-  h1 .salat { color: var(--accent); }
-
-  .header-right {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .streak {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--accent);
-    background: var(--surface-2);
-    padding: 6px 12px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-  }
-
-  .date-display {
-    font-size: 0.8rem;
-    color: var(--text-dim);
-  }
-
-  main {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .riddle-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-  }
-
-  .riddle-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--accent);
-    margin-bottom: 8px;
-    font-weight: 700;
-  }
-
-  .riddle-text {
-    font-size: 1.05rem;
-    line-height: 1.5;
-    color: var(--text);
-    font-style: italic;
-  }
-
-  .attempts-bar {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-  }
-
-  .attempt-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--surface-2);
-    border: 2px solid var(--border);
-    transition: all 0.3s;
-  }
-
-  .attempt-dot.used { background: var(--wrong); border-color: var(--wrong); }
-  .attempt-dot.active { border-color: var(--accent); }
-
-  .answer-area {
-    min-height: 64px;
-    background: var(--surface);
-    border: 2px dashed var(--border);
-    border-radius: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    transition: border-color 0.3s;
-  }
-
-  .answer-area.filled { border-style: solid; border-color: var(--accent); }
-  .answer-area.correct { border-color: var(--correct); background: rgba(44,182,125,0.1); }
-  .answer-area.wrong { border-color: var(--wrong); animation: shake 0.4s; }
-
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-8px); }
-    40% { transform: translateX(8px); }
-    60% { transform: translateX(-6px); }
-    80% { transform: translateX(6px); }
-  }
-
-  .answer-placeholder {
-    color: var(--text-dim);
-    font-size: 0.9rem;
-  }
-
-  .syllable-pool {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    min-height: 56px;
-  }
-
-  .syllable {
-    padding: 12px 20px;
-    border-radius: 12px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-    user-select: none;
-    border: 2px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    transition: all 0.15s;
-    text-transform: lowercase;
-  }
-
-  .syllable:hover:not(.used):not(.locked) {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-
-  .syllable.used {
-    opacity: 0.25;
-    pointer-events: none;
-  }
-
-  .syllable.locked {
-    background: var(--locked-dim);
-    border-color: var(--locked);
-    cursor: default;
-  }
-
-  .syllable.in-answer {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--bg);
-  }
-
-  .syllable.in-answer.locked {
-    background: var(--locked);
-    border-color: var(--locked);
-    color: var(--text);
-  }
-
-  .syllable.correct-pulse { animation: pulse-correct 0.5s; }
-  @keyframes pulse-correct {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); background: var(--correct); border-color: var(--correct); }
-    100% { transform: scale(1); }
-  }
-
-  .controls {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-  }
-
-  button {
-    padding: 12px 28px;
-    border-radius: 12px;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    border: none;
-    transition: all 0.15s;
-    font-family: inherit;
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    color: var(--bg);
-  }
-
-  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .btn-secondary {
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-
-  .btn-secondary:hover { border-color: var(--text-dim); }
-
-  .message {
-    text-align: center;
-    padding: 16px;
-    border-radius: 12px;
-    font-weight: 600;
-    display: none;
-  }
-
-  .message.show { display: block; }
-  .message.success { background: rgba(44,182,125,0.15); color: var(--correct); border: 1px solid var(--correct-dim); }
-  .message.error { background: rgba(229,49,112,0.15); color: var(--wrong); border: 1px solid var(--wrong-dim); }
-  .message.reveal { background: rgba(127,90,240,0.15); color: var(--locked); border: 1px solid var(--locked-dim); }
-
-  .result-word {
-    font-size: 1.5rem;
-    font-weight: 800;
-    text-align: center;
-    padding: 12px;
-    letter-spacing: 0.02em;
-    display: none;
-  }
-
-  .result-word.show { display: block; }
-
-  .share-btn {
-    display: none;
-    margin: 0 auto;
-  }
-
-  .share-btn.show { display: block; }
-
-  footer {
-    margin-top: 32px;
-    color: var(--text-dim);
-    font-size: 0.8rem;
-    text-align: center;
-  }
-
-  .stats-row {
-    display: flex;
-    gap: 16px;
-    justify-content: center;
-    display: none;
-  }
-
-  .stats-row.show { display: flex; }
-
-  .stat-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 20px;
-    text-align: center;
-    min-width: 80px;
-  }
-
-  .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
-  .stat-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+:root{
+  --bg:#0f0e17; --surface:#1a1825; --surface-2:#252231; --border:#3a3550;
+  --text:#fffffe; --text-dim:#a7a9be; --accent:#ff8906; --accent-hover:#ff9f3a;
+  --correct:#2cb67d; --wrong:#e53170; --wrong-dim:#b02055;
+  --present:#c9b458; --absent:#3a3550;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;}
+header{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:20px;}
+h1{font-size:1.3rem;font-weight:800;letter-spacing:-0.02em;}
+h1 .accent{color:var(--accent);}
+.streak{display:flex;align-items:center;gap:4px;font-size:.9rem;font-weight:600;color:var(--accent);background:var(--surface-2);padding:6px 12px;border-radius:20px;border:1px solid var(--border);white-space:nowrap;}
+main{width:100%;max-width:480px;display:flex;flex-direction:column;gap:16px;}
+.date-display{font-size:.8rem;color:var(--text-dim);text-align:center;}
+.screen{display:none;flex-direction:column;gap:16px;}
+.screen.active{display:flex;}
+.room-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;}
+.room-emoji{font-size:3rem;}
+.room-card h2{font-size:1.25rem;line-height:1.4;}
+.room-card p{line-height:1.6;color:var(--text-dim);font-size:.95rem;}
+.riddle-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;}
+.riddle-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:8px;font-weight:700;}
+.riddle-text{font-size:1.05rem;line-height:1.55;font-style:italic;}
+.hint-text{margin-top:10px;font-size:.85rem;color:var(--text-dim);}
+.progress{display:flex;justify-content:center;gap:8px;align-items:center;}
+.progress-dot{width:12px;height:12px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border);}
+.progress-dot.done{background:var(--correct);border-color:var(--correct);}
+.progress-dot.active{border-color:var(--accent);}
+.progress-door{margin-left:6px;font-size:1.1rem;opacity:.4;}
+.progress-door.open{opacity:1;}
+button{padding:12px 28px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;border:none;transition:all .15s;font-family:inherit;}
+.btn-primary{background:var(--accent);color:var(--bg);}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--text-dim);}
+.message{text-align:center;padding:12px;border-radius:12px;font-weight:600;display:none;font-size:.9rem;line-height:1.5;}
+.message.show{display:block;}
+.message.error{background:rgba(229,49,112,.15);color:var(--wrong);border:1px solid var(--wrong-dim);}
+.message.success{background:rgba(44,182,125,.15);color:var(--correct);border:1px solid var(--correct);}
+.answer-area{min-height:60px;background:var(--surface);border:2px dashed var(--border);border-radius:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px;}
+.answer-area.filled{border-style:solid;border-color:var(--accent);}
+.answer-area.wrong{animation:shake .4s;border-color:var(--wrong);}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+.answer-placeholder{color:var(--text-dim);font-size:.9rem;}
+.token-pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.token{padding:12px 16px;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer;user-select:none;border:2px solid var(--border);background:var(--surface-2);color:var(--text);transition:all .15s;}
+.token:hover:not(.used){border-color:var(--accent);transform:translateY(-2px);}
+.token.used{opacity:.25;pointer-events:none;}
+.token.in-answer{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+.controls{display:flex;gap:10px;justify-content:center;}
+.text-input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-size:1.2rem;text-align:center;font-family:inherit;text-transform:uppercase;letter-spacing:.08em;}
+.text-input:focus{outline:none;border-color:var(--accent);}
+.text-input.wrong{animation:shake .4s;border-color:var(--wrong);}
+.cipher-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.cipher-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.wordle-grid{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.wordle-row{display:flex;gap:6px;}
+.wordle-row.shake{animation:shake .4s;}
+.wordle-cell{width:52px;height:52px;border:2px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;text-transform:uppercase;background:var(--surface);}
+.wordle-cell.filled{border-color:var(--text-dim);}
+.wordle-cell.correct{background:var(--correct);border-color:var(--correct);color:var(--bg);}
+.wordle-cell.present{background:var(--present);border-color:var(--present);color:var(--bg);}
+.wordle-cell.absent{background:var(--absent);border-color:var(--absent);color:var(--text-dim);}
+.keyboard{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.kb-row{display:flex;gap:5px;justify-content:center;width:100%;}
+.kb-key{flex:1;max-width:44px;height:52px;border-radius:8px;border:none;background:var(--surface-2);color:var(--text);font-weight:700;font-size:.95rem;cursor:pointer;text-transform:uppercase;padding:0 2px;}
+.kb-key.wide{max-width:66px;flex:1.6;font-size:.7rem;}
+.kb-key.correct{background:var(--correct);color:var(--bg);}
+.kb-key.present{background:var(--present);color:var(--bg);}
+.kb-key.absent{background:var(--absent);color:var(--text-dim);}
+.digit-reveal{font-size:4rem;font-weight:800;color:var(--accent);animation:pop .4s;line-height:1;}
+@keyframes pop{0%{transform:scale(0);}70%{transform:scale(1.2);}100%{transform:scale(1);}}
+.digit-label{font-size:.85rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;}
+.code-display{display:flex;gap:14px;justify-content:center;}
+.code-slot{width:64px;height:80px;border:2px solid var(--border);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;}
+.code-slot.filled{border-color:var(--accent);}
+.code-display.wrong{animation:shake .4s;}
+.code-display.wrong .code-slot{border-color:var(--wrong);}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto;width:100%;}
+.kp-key{padding:16px 0;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:1.3rem;font-weight:700;cursor:pointer;}
+.kp-key:hover{border-color:var(--accent);}
+.kp-key.action{font-size:1rem;background:var(--surface);color:var(--text-dim);}
+.stats-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.stat-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 18px;text-align:center;min-width:76px;}
+.stat-value{font-size:1.4rem;font-weight:800;color:var(--accent);}
+.stat-label{font-size:.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;}
+.tomorrow{font-size:.85rem;color:var(--text-dim);}
+footer{margin-top:32px;color:var(--text-dim);font-size:.8rem;text-align:center;line-height:1.6;}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Silben<span class="salat">-Salat</span></h1>
-  <div class="header-right">
-    <div class="streak" id="streakDisplay">🔥 <span id="streakCount">0</span></div>
-  </div>
+  <h1>EXIT<span class="accent">:</span> Zimmer <span id="roomNr"></span></h1>
+  <div class="streak">🔥 <span id="streakCount">0</span></div>
 </header>
 
 <main>
   <div class="date-display" id="dateDisplay"></div>
 
-  <div class="riddle-card">
-    <div class="riddle-label">Heutiges Rätsel</div>
-    <div class="riddle-text" id="riddleText"></div>
-  </div>
-
-  <div class="attempts-bar" id="attemptsBar"></div>
-
-  <div class="answer-area" id="answerArea">
-    <span class="answer-placeholder" id="answerPlaceholder">Tippe die Silben in der richtigen Reihenfolge …</span>
-  </div>
-
-  <div class="syllable-pool" id="syllablePool"></div>
-
-  <div class="controls">
-    <button class="btn-secondary" id="resetBtn">Zurücksetzen</button>
-    <button class="btn-primary" id="submitBtn" disabled>Prüfen</button>
-  </div>
-
-  <div class="message" id="message"></div>
-  <div class="result-word" id="resultWord"></div>
-
-  <div class="stats-row" id="statsRow">
-    <div class="stat-box">
-      <div class="stat-value" id="statPlayed">0</div>
-      <div class="stat-label">Gespielt</div>
+  <section id="screen-intro" class="screen">
+    <div class="room-card">
+      <div class="room-emoji" id="introEmoji"></div>
+      <h2 id="introTitle"></h2>
+      <p id="introText"></p>
+      <button class="btn-primary" id="enterBtn">Raum betreten</button>
     </div>
-    <div class="stat-box">
-      <div class="stat-value" id="statWon">0</div>
-      <div class="stat-label">Gelöst</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-value" id="statStreak">0</div>
-      <div class="stat-label">Streak</div>
-    </div>
-  </div>
+  </section>
 
-  <button class="btn-secondary share-btn" id="shareBtn">Ergebnis teilen</button>
+  <section id="screen-puzzle" class="screen">
+    <div class="progress" id="progressDots"></div>
+    <div class="riddle-card">
+      <div class="riddle-label" id="puzzleLabel"></div>
+      <div class="riddle-text" id="puzzleText"></div>
+      <div class="hint-text" id="puzzleHint"></div>
+    </div>
+    <div id="puzzleBody" style="display:flex;flex-direction:column;gap:16px;"></div>
+    <div class="message" id="message"></div>
+  </section>
+
+  <section id="screen-reward" class="screen">
+    <div class="room-card">
+      <div class="room-emoji">🔍</div>
+      <p id="rewardText"></p>
+      <div class="digit-label" id="rewardLabel"></div>
+      <div class="digit-reveal" id="rewardDigit"></div>
+      <button class="btn-primary" id="rewardNextBtn">Weiter</button>
+    </div>
+  </section>
+
+  <section id="screen-keypad" class="screen">
+    <div class="progress" id="keypadProgress"></div>
+    <div class="riddle-card">
+      <div class="riddle-label">Die Ausgangstür</div>
+      <div class="riddle-text">Drei Spuren verfolgt, drei Ziffern gefunden. Ein letztes Zahlenschloss versperrt den Weg – gib den Code ein, um zu entkommen.</div>
+    </div>
+    <div class="code-display" id="codeDisplay"></div>
+    <div class="keypad" id="keypad"></div>
+    <div class="message" id="keypadMessage"></div>
+  </section>
+
+  <section id="screen-win" class="screen">
+    <div class="room-card">
+      <div class="room-emoji">🎉</div>
+      <h2>Du bist entkommen!</h2>
+      <p id="outroText"></p>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-value" id="statEscaped">0</div>
+          <div class="stat-label">Geknackt</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statStreak">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+      </div>
+      <button class="btn-secondary" id="shareBtn">Ergebnis teilen</button>
+      <p class="tomorrow">Morgen wartet ein neues Zimmer. 🔥</p>
+    </div>
+  </section>
 </main>
 
 <footer>
-  Jeden Tag ein neues Wort. Komm morgen wieder!
+  Jeden Tag ein neues Zimmer – sieben Räume warten auf dich.<br>
+  Worträtsel &amp; Escape-Spiel in einem.
 </footer>
 
 <script>
-// ─── Wortliste: [Wort, Silben[], Rätselhinweis] ───
-const WORDS = [
-  ["Sonnenblume", ["Son", "nen", "blu", "me"], "Ich drehe mich der Sonne zu und trage goldgelbe Blüten."],
-  ["Abenteuer", ["A", "ben", "teu", "er"], "Eine spannende Reise ins Ungewisse."],
-  ["Schmetterling", ["Schmet", "ter", "ling"], "Ich flattere bunt von Blume zu Blume."],
-  ["Regenbogen", ["Re", "gen", "bo", "gen"], "Nach dem Regen zeige ich meine Farben am Himmel."],
-  ["Kopfkino", ["Kopf", "ki", "no"], "Wenn Geschichten in deinem Kopf entstehen."],
-  ["Wanderlust", ["Wan", "der", "lust"], "Das Verlangen, die Welt zu entdecken."],
-  ["Zeitreise", ["Zeit", "rei", "se"], "Ein Sprung in Vergangenheit oder Zukunft."],
-  ["Buchstabe", ["Buch", "sta", "be"], "Der kleinste Baustein jedes Wortes."],
-  ["Wortspiel", ["Wort", "spiel"], "Wenn Worte zum Vergnügen miteinander spielen."],
-  ["Feuerwerk", ["Feu", "er", "werk"], "Bunte Lichter, die in der Nacht explodieren."],
-  ["Wassermelone", ["Was", "ser", "me", "lo", "ne"], "Grün außen, rot innen – ein Sommergenuss."],
-  ["Schlafzimmer", ["Schlaf", "zim", "mer"], "Der Raum, in dem die Träume wohnen."],
-  ["Abenteurer", ["A", "ben", "teu", "rer"], "Wer Risiken liebt und Neuland erkundet."],
-  ["Himmelszelt", ["Him", "mels", "zelt"], "Das blaue Dach über unserer Welt."],
-  ["Wunderkerze", ["Wun", "der", "ker", "ze"], "Ein kleiner funkelnder Stern in der Hand."],
-  ["Lebensfreude", ["Le", "bens", "freu", "de"], "Das Gefühl, dass das Leben schön ist."],
-  ["Nachtfalter", ["Nacht", "fal", "ter"], "Ich fliege im Dunkeln zum Licht."],
-  ["Sturmfrei", ["Sturm", "frei"], "Wenn die Schule plötzlich ausfällt."],
-  ["Glückspilz", ["Glücks", "pilz"], "Ein Mensch, dem alles gelingt."],
-  ["Fernweh", ["Fern", "weh"], "Der Schmerz, weit weg sein zu wollen."],
-  ["Sternschnuppe", ["Stern", "schnup", "pe"], "Ein Wunsch, der über den Himmel flitzt."],
-  ["Waldmeister", ["Wald", "meis", "ter"], "Ein Kraut, das nach Mai duftet."],
-  ["Himmelsrichtung", ["Him", "mels", "rich", "tung"], "Nord, Süd, Ost oder West."],
-  ["Abschiedsschmerz", ["Ab", "schieds", "schmerz"], "Das Weh, wenn jemand geht."],
-  ["Wissensdurst", ["Wis", "sens", "durst"], "Der Hunger nach neuer Erkenntnis."],
-  ["Traumfänger", ["Traum", "fän", "ger"], "Ein Netz, das böse Träume abfängt."],
-  ["Sonnenuntergang", ["Son", "nen", "un", "ter", "gang"], "Wenn der Tag sich rot färbt und vergeht."],
-  ["Buchrücken", ["Buch", "rü", "cken"], "Die Seite eines Buches im Regal."],
-  ["Leuchtturm", ["Leucht", "turm"], "Ich warne Schiffe vor der Küste."],
-  ["Wortgewalt", ["Wort", "ge", "walt"], "Die Kraft, mit Worten zu überzeugen."],
-  ["Himmelsleiter", ["Him", "mels", "lei", "ter"], "Eine Treppe, die bis zu den Wolken reicht."],
-  ["Abenteuerlust", ["A", "ben", "teu", "er", "lust"], "Die Gier nach aufregenden Erlebnissen."],
-  ["Schlüsselbein", ["Schlüs", "sel", "bein"], "Ein Knochen an deiner Schulter."],
-  ["Weltraum", ["Welt", "raum"], "Die unendliche Weite über uns."],
-  ["Glühwürmchen", ["Glüh", "würm", "chen"], "Ein kleines Insekt, das nachts leuchtet."],
-  ["Himmelsblau", ["Him", "mels", "blau"], "Die Farbe eines wolkenlosen Tages."],
+"use strict";
+
+// ─── Szenarien: 7 Räume, einer pro Tag ───
+// types: "riddle" (Texteingabe), "cipher" (Zahlencode A=1..Z=26),
+//        "build" (Silben/letters zusammensetzen), "wordle" (Wortschloss)
+const SCENARIOS = [
+  {
+    title: "Das Arbeitszimmer des Professors", emoji: "📚",
+    intro: "Die Tür fällt hinter dir ins Schloss. Der Professor ist spurlos verschwunden. Auf seinem Schreibtisch liegt ein Notizbuch – und drei Rätsel versperren dir den Weg nach draußen. Finde die drei Ziffern und knacke den Code der Ausgangstür.",
+    outro: "Das Zahlenschloss klickt, die Tür schwingt auf. Draußen findest du eine Visitenkarte des Professors: „Gut gemacht. Morgen wartet das nächste Zimmer.“",
+    puzzles: [
+      { type:"riddle", label:"Spur 1 · Das Notizbuch",
+        text:"Auf der ersten Seite steht: „Ich habe Städte, aber keine Häuser. Ich habe Flüsse, aber kein Wasser. Ich habe Straßen, aber keine Autos. Was bin ich?“",
+        answer:"LANDKARTE", accept:["LANDKARTE","KARTE","STADTPLAN"],
+        reward:"4", rewardText:"Zwischen den Seiten steckt ein Zettel:" },
+      { type:"cipher", label:"Spur 2 · Das Plakat",
+        text:"An der Wand hängt ein Plakat mit einer seltsamen Zahlenreihe. Darunter eine Kritzelei: „A = 1, B = 2, C = 3 … Z = 26“.",
+        chips:[7,5,8,5,9,13], answer:"GEHEIM",
+        reward:"7", rewardText:"Hinter dem Plakat kommt ein Geheimfach zum Vorschein. Darin liegt ein Zettel:" },
+      { type:"wordle", label:"Spur 3 · Das Wortschloss",
+        text:"Der Schreibtisch ist mit einem Wortschloss gesichert. Auf einem Zettel steht: „Ich habe vier Beine und einen Rücken, kann aber weder laufen noch mich hinsetzen.“",
+        answer:"STUHL", tries:5,
+        reward:"2", rewardText:"Im Geheimfach des Schreibtischs findest du die letzte Notiz:" }
+    ]
+  },
+  {
+    title: "Die Küche der Hexe", emoji: "🧙‍♀️",
+    intro: "Du stehst in einer verwunschenen Küche. Über dem Herd brodelt ein Kessel, an den Wänden hängen Buchstabentafeln. Die Hexe hat dich eingesperrt – nur ihre eigenen Rätsel können dich befreien.",
+    outro: "Der Trank zischt, die Tür öffnet sich mit einem Seufzen. Auf der Schwelle liegt ein Brief: „Du hast meinen Trank besser gebraut als ich. Bis morgen!“",
+    puzzles: [
+      { type:"build", mode:"syllables", label:"Spur 1 · Der Trank",
+        text:"Auf dem Herd steht ein Kessel. Daneben liegen durcheinandergewürfelte Silbenschilder. In der richtigen Reihenfolge ergeben sie den Namen des Tranks: „Ein Schluck von mir – und du schwebst durch den Schornstein.“",
+        tokens:["ZAU","BER","TRANK"], answer:"ZAUBERTRANK",
+        reward:"9", rewardText:"Der Trank leuchtet auf. Am Kesselrand erscheint eine Ziffer:" },
+      { type:"build", mode:"letters", label:"Spur 2 · Die Buchstabentafeln",
+        text:"An der Wand hängen einzelne Buchstabentafeln. Sie ergeben das Gefäß, in dem die Hexe ihr Gebräu kocht.",
+        answer:"KESSEL",
+        reward:"1", rewardText:"Unter dem Kessel findest du eingraviert:" },
+      { type:"cipher", label:"Spur 3 · Das Rezeptbuch",
+        text:"Im alten Rezeptbuch steht nur eine Zahlenreihe – daneben das Alphabet mit Zahlen: „A = 1, B = 2, C = 3 … Z = 26“.",
+        chips:[6,12,21,3,8,20], answer:"FLUCHT",
+        reward:"5", rewardText:"Zwischen den Buchseiten flattert ein Zettel heraus:" }
+    ]
+  },
+  {
+    title: "Das Observatorium", emoji: "🔭",
+    intro: "Kuppel zu, Sturm draußen. Du bist im Observatorium eingeschlossen. Der alte Astronom hat drei Hinweise hinterlassen – zwischen Teleskopen, Sternkarten und staubigen Büchern.",
+    outro: "Die Kuppel öffnet sich. Frische Nachtluft strömt herein, und über dir funkeln die Sterne. Auf dem Teleskop liegt ein Zettel: „Der Himmel verrät immer den Weg.“",
+    puzzles: [
+      { type:"wordle", label:"Spur 1 · Das Teleskop",
+        text:"In das Teleskop ist ein Wort eingraviert: „Ich habe einen Schweif und besuche die Erde nur alle paar Jahre.“",
+        answer:"KOMET", tries:5,
+        reward:"3", rewardText:"Im Okular findest du eine winzige Gravur:" },
+      { type:"riddle", label:"Spur 2 · Die Sternkarte",
+        text:"Auf einer Sternkarte steht: „Je mehr du von mir nimmst, desto mehr hinterlässt du. Was bin ich?“",
+        answer:"SCHRITTE", accept:["SCHRITTE","FUSSSPUREN","SPUREN"],
+        reward:"8", rewardText:"Unter der Karte liegt ein Zettel:" },
+      { type:"build", mode:"syllables", label:"Spur 3 · Die Linse",
+        text:"Die Linse ist verstaubt. Auf einem Zettel: „Mit mir rückst du ferne Welten ganz nah.“ Die Silben darauf sind durcheinander.",
+        tokens:["TE","LE","SKOP"], answer:"TELESKOP",
+        reward:"6", rewardText:"In den Staub auf der Linse hat jemand geschrieben:" }
+    ]
+  },
+  {
+    title: "Die Bibliothek", emoji: "📖",
+    intro: "Die Tür der alten Bibliothek ist zugefallen – und das Schloss hat keinen Schlüssel. Zwischen Regalen voller Bücher musst du drei Spuren entschlüsseln, um den Code der Tür zu finden.",
+    outro: "Die Tür gibt frei. Draußen riecht es nach Regen und Papier. Der Bibliothekar nickt dir zu: „Stille bitte – und bis morgen.“",
+    puzzles: [
+      { type:"build", mode:"letters", label:"Spur 1 · Der Lesetisch",
+        text:"Auf dem Lesetisch liegen Buchstabentafeln. Sie ergeben, worüber der Mond hereinscheint.",
+        answer:"FENSTER",
+        reward:"5", rewardText:"Auf dem Tisch liegt ein Lesezeichen mit einer Ziffer:" },
+      { type:"cipher", label:"Spur 2 · Das aufgeschlagene Buch",
+        text:"In einem aufgeschlagenen Buch steht nur eine Zahlenreihe. Der Buchrücken trägt die Aufschrift: „A = 1, B = 2, C = 3 … Z = 26“.",
+        chips:[11,1,16,9,20,5,12], answer:"KAPITEL",
+        reward:"2", rewardText:"Als du das Wort aussprichst, fällt ein Zettel aus dem Buch:" },
+      { type:"wordle", label:"Spur 3 · Der Bücherschrank",
+        text:"Ein Schrank ist mit einem Wortschloss gesichert. Daneben steht: „Ich habe einen Deckel, viele Seiten und eine Handlung.“",
+        answer:"ROMAN", tries:5,
+        reward:"9", rewardText:"Im Schrank liegt zwischen zwei Büchern:" }
+    ]
+  },
+  {
+    title: "Der Jahrmarkt bei Nacht", emoji: "🎡",
+    intro: "Die Lichter des Jahrmarkts flackern, doch die Tore sind verriegelt. Der Schausteller hat dich eingesperrt – sein Motto: „Ohne Rätsel kein Ausweg!“ Drei Spuren trennen dich von der Freiheit.",
+    outro: "Die Tore schwingen auf. Die Achterbahn rauscht vorbei, und der Schausteller ruft: „Jackpot! Komm morgen wieder!“",
+    puzzles: [
+      { type:"build", mode:"syllables", label:"Spur 1 · Das Plakat",
+        text:"Zwischen den Buden hängt ein zerrissenes Plakat in Silben: „Ich drehe mich langsam und hebe dich über die Dächer.“",
+        tokens:["RIE","SEN","RAD"], answer:"RIESENRAD",
+        reward:"7", rewardText:"Hinter dem Plakat klebt ein Los mit einer Ziffer:" },
+      { type:"wordle", label:"Spur 2 · Der Glücksstand",
+        text:"Am Glücksstand steht ein Wortschloss: „Du kannst mich gewinnen – wenn du mich errätst.“",
+        answer:"PREIS", tries:5,
+        reward:"7", rewardText:"Die Schatulle springt auf. Darin liegt:" },
+      { type:"cipher", label:"Spur 3 · Die Zuckerwatte",
+        text:"Auf der Zuckerwatte-Verpackung steht eine Zahlenreihe. Darunter: „A = 1, B = 2, C = 3 … Z = 26“.",
+        chips:[26,21,3,11,5,18], answer:"ZUCKER",
+        reward:"7", rewardText:"In der Tüte findest du ein letztes Los:" }
+    ]
+  },
+  {
+    title: "Das Schatzschiff", emoji: "🏴‍☠️",
+    intro: "Du wachst an Deck eines alten Schatzschiffs auf. Der Anker ist gelupft, die Kajüte verriegelt. Kapitän Klabautermann hat drei Rätsel hinterlassen – und irgendwo den Code zur Tür.",
+    outro: "Die Kajütentür knarrt auf. Draußen wartet die Weite – und auf einem Fass liegt ein Brief: „Gut gesteuert. Nächste Station: morgen.“",
+    puzzles: [
+      { type:"build", mode:"syllables", label:"Spur 1 · Die Truhe",
+        text:"Auf der Truhe liegen verstreute Silbentofeln: „Darin liegt das Gold der Kapitäne.“",
+        tokens:["SCHATZ","KIS","TE"], answer:"SCHATZKISTE",
+        reward:"1", rewardText:"Unter dem Deckel der Truhe findest du:" },
+      { type:"wordle", label:"Spur 2 · Die Kajütentür",
+        text:"An der Kajütentür steht geschrieben: „Acht Arme habe ich, doch keinen einzigen Handschuh.“",
+        answer:"KRAKE", tries:5,
+        reward:"5", rewardText:"Im Schließfach liegt eine Nachricht in einer Flasche:" },
+      { type:"build", mode:"letters", label:"Spur 3 · Die Navigation",
+        text:"Verstreute Buchstabentafeln ergeben, was dich über die Wellen sicher nach Hause bringt.",
+        answer:"KOMPASS",
+        reward:"2", rewardText:"Darunter liegt eingraviert:" }
+    ]
+  },
+  {
+    title: "Das Zimmer im Uhrturm", emoji: "🕰️",
+    intro: "Mitternacht. Du bist im Uhrturm eingeschlossen, um dich tickt ein riesiges Uhrwerk. Der Uhrmacher hat drei Rätsel dalassen – und die Zeit läuft.",
+    outro: "Der letzte Schlag verstummt, die Tür öffnet sich. Draußen liegt die Stadt im Mondlicht. Auf dem Zeiger steht: „Die Zeit war dein bester Verbündeter.“",
+    puzzles: [
+      { type:"cipher", label:"Spur 1 · Die Wand",
+        text:"An der Wand stehen vier Zahlen. Darunter gekritzelt: „A = 1, B = 2, C = 3 … Z = 26“.",
+        chips:[26,5,9,20], answer:"ZEIT",
+        reward:"1", rewardText:"Hinter dem Pendel findest du:" },
+      { type:"wordle", label:"Spur 2 · Das Uhrwerk",
+        text:"Am Uhrwerk klebt ein Zettel: „Mich stellst du, damit du morgens aufwachst.“",
+        answer:"ALARM", tries:5,
+        reward:"2", rewardText:"Im Uhrwerk klappert ein kleines Fach auf:" },
+      { type:"riddle", label:"Spur 3 · Die Inschrift",
+        text:"Die letzte Inschrift lautet: „Ich habe Zeiger, aber keine Hände. Ich habe ein Gesicht, aber keine Augen. Was bin ich?“",
+        answer:"UHR", accept:["UHR","ARMBANDUHR","WANDUHR","KUCKUCKUHR"],
+        reward:"0", rewardText:"Unter dem großen Zeiger liegt die letzte Ziffer:" }
+    ]
+  }
 ];
 
+// ─── Datum & tägliche Auswahl ───
+const EPOCH = new Date(2025, 0, 1);
+function todayKey(){
+  const n = new Date();
+  return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+}
+function dayNumber(){
+  const n = new Date();
+  return Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - EPOCH) / 86400000);
+}
+const DAY_IDX = dayNumber();
+const TODAY = todayKey();
+const SCENARIO = SCENARIOS[((DAY_IDX % SCENARIOS.length) + SCENARIOS.length) % SCENARIOS.length];
+const ROOM_NR = DAY_IDX + 1;
+const DAY_KEY = "exit-zimmer-" + TODAY;
+const STATS_KEY = "exit-zimmer-stats";
+const DIGIT_WORDS = ["erste","zweite","dritte"];
+
+// ─── Zustand ───
+function freshState(){
+  return { step:"intro", puzzleIndex:0, digits:[], rewardSource:0,
+           wordle:null, build:null, wordleLog:null, keypadInput:[], escaped:false };
+}
+function loadJSON(key, fallback){
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
+  catch { return fallback; }
+}
+let stats = loadJSON(STATS_KEY, { escaped:0, streak:0, lastEscaped:null });
+let state = loadJSON(DAY_KEY, freshState());
+function save(){
+  localStorage.setItem(DAY_KEY, JSON.stringify(state));
+  localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+}
+
 // ─── Hilfsfunktionen ───
-function getTodayKey() {
-  const now = new Date();
-  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-}
-
-function getDayIndex() {
-  const epoch = new Date(2025, 0, 1);
-  const now = new Date();
-  const diff = Math.floor((now - epoch) / 86400000);
-  return Math.abs(diff) % WORDS.length;
-}
-
-function seededShuffle(arr, seed) {
+function seededShuffle(arr, seed){
   const result = [...arr];
-  let s = seed;
-  for (let i = result.length - 1; i > 0; i--) {
+  let s = seed % 233280;
+  if (s <= 0) s += 233279;
+  for (let i = result.length - 1; i > 0; i--){
     s = (s * 9301 + 49297) % 233280;
     const j = Math.floor((s / 233280) * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
 }
-
-function loadStats() {
-  try {
-    return JSON.parse(localStorage.getItem("silben-salat-stats")) || { played: 0, won: 0, streak: 0, lastPlayed: null, lastWon: null };
-  } catch { return { played: 0, won: 0, streak: 0, lastPlayed: null, lastWon: null }; }
+function normalize(s){ return s.trim().toLowerCase().replace(/\s+/g,""); }
+function $(id){ return document.getElementById(id); }
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function showMessage(el, type, text){
+  el.className = "message show " + type;
+  el.textContent = text;
 }
 
-function saveStats(stats) {
-  localStorage.setItem("silben-salat-stats", JSON.stringify(stats));
-}
+// ─── Routing ───
+function route(){
+  $("streakCount").textContent = stats.streak;
+  $("roomNr").textContent = "#" + ROOM_NR;
+  $("dateDisplay").textContent = new Date().toLocaleDateString("de-DE",
+    { weekday:"long", day:"numeric", month:"long", year:"numeric" });
 
-// ─── Spielzustand ───
-const dayIndex = getDayIndex();
-const todayKey = getTodayKey();
-const [targetWord, correctSyllables, riddle] = WORDS[dayIndex];
-
-let stats = loadStats();
-let attemptsLeft = 3;
-let selectedIndices = []; // Indizes in shuffledSyllables, die im Antwortbereich sind
-let lockedCount = 0; // Wie viele vordere Silben already aufgedeckt sind
-let gameOver = false;
-let won = false;
-
-// Prüfen, ob heute schon gespielt wurde
-const storageKey = "silben-salat-" + todayKey;
-const savedState = localStorage.getItem(storageKey);
-
-// Deterministisch mischen basiert auf Datum
-const shuffledSyllables = seededShuffle(
-  correctSyllables.map((s, i) => ({ text: s, originalIndex: i })),
-  dayIndex * 7919 + new Date().getDate()
-);
-
-// ─── UI-Aufbau ───
-const dateDisplay = document.getElementById("dateDisplay");
-const riddleText = document.getElementById("riddleText");
-const attemptsBar = document.getElementById("attemptsBar");
-const answerArea = document.getElementById("answerArea");
-const answerPlaceholder = document.getElementById("answerPlaceholder");
-const syllablePool = document.getElementById("syllablePool");
-const resetBtn = document.getElementById("resetBtn");
-const submitBtn = document.getElementById("submitBtn");
-const message = document.getElementById("message");
-const resultWord = document.getElementById("resultWord");
-const shareBtn = document.getElementById("shareBtn");
-const statsRow = document.getElementById("statsRow");
-const streakCount = document.getElementById("streakCount");
-
-function init() {
-  const now = new Date();
-  dateDisplay.textContent = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  riddleText.textContent = "„" + riddle + "“";
-  updateStreakDisplay();
-  renderAttempts();
-  renderPool();
-  renderAnswer();
-
-  if (savedState) {
-    restoreState(JSON.parse(savedState));
+  switch (state.step){
+    case "intro":  renderIntro();  showScreen("screen-intro");  break;
+    case "puzzle": renderPuzzle(); showScreen("screen-puzzle"); break;
+    case "reward": renderReward(); showScreen("screen-reward"); break;
+    case "keypad": renderKeypad(); showScreen("screen-keypad"); break;
+    case "win":    renderWin();    showScreen("screen-win");    break;
   }
+  save();
 }
 
-function updateStreakDisplay() {
-  streakCount.textContent = stats.streak;
-}
-
-function renderAttempts() {
-  attemptsBar.innerHTML = "";
-  for (let i = 0; i < 3; i++) {
-    const dot = document.createElement("div");
-    dot.className = "attempt-dot";
-    if (i < 3 - attemptsLeft) dot.classList.add("used");
-    else if (i === 3 - attemptsLeft) dot.classList.add("active");
-    attemptsBar.appendChild(dot);
-  }
-}
-
-function renderPool() {
-  syllablePool.innerHTML = "";
-  shuffledSyllables.forEach((syl, idx) => {
-    const el = document.createElement("div");
-    el.className = "syllable";
-    el.textContent = syl.text.toLowerCase();
-    el.dataset.idx = idx;
-
-    const isLocked = syl.originalIndex < lockedCount;
-    const isSelected = selectedIndices.includes(idx);
-
-    if (isLocked) el.classList.add("locked");
-    if (isSelected) el.classList.add("used");
-
-    el.addEventListener("click", () => onSyllableClick(idx));
-    syllablePool.appendChild(el);
+function renderProgress(elId){
+  const el = $(elId);
+  el.innerHTML = "";
+  SCENARIO.puzzles.forEach((_, i) => {
+    const d = document.createElement("div");
+    d.className = "progress-dot";
+    if (i < state.puzzleIndex) d.classList.add("done");
+    else if (i === state.puzzleIndex && state.step === "puzzle") d.classList.add("active");
+    el.appendChild(d);
   });
+  const door = document.createElement("span");
+  door.className = "progress-door" + (state.step === "keypad" || state.step === "win" ? " open" : "");
+  door.textContent = "🚪";
+  el.appendChild(door);
 }
 
-function renderAnswer() {
-  answerArea.innerHTML = "";
-  answerArea.className = "answer-area";
+// ─── Intro ───
+function renderIntro(){
+  $("introEmoji").textContent = SCENARIO.emoji;
+  $("introTitle").textContent = "Zimmer #" + ROOM_NR + ": " + SCENARIO.title;
+  $("introText").textContent = SCENARIO.intro;
+}
+$("enterBtn").addEventListener("click", () => { state.step = "puzzle"; route(); });
 
-  // Zuerst die gesperrten (aufgedeckten) Silben
-  for (let i = 0; i < lockedCount; i++) {
-    const el = document.createElement("div");
-    el.className = "syllable in-answer locked";
-    el.textContent = correctSyllables[i].toLowerCase();
-    answerArea.appendChild(el);
+// ─── Rätsel ───
+function currentPuzzle(){ return SCENARIO.puzzles[state.puzzleIndex]; }
+
+function renderPuzzle(){
+  const p = currentPuzzle();
+  renderProgress("progressDots");
+  $("puzzleLabel").textContent = p.label;
+  $("puzzleText").textContent = p.text;
+  $("puzzleHint").textContent = "";
+  $("message").className = "message";
+  const body = $("puzzleBody");
+  body.innerHTML = "";
+
+  if (p.type === "riddle" || p.type === "cipher") renderTextPuzzle(p, body);
+  else if (p.type === "build") renderBuildPuzzle(p, body);
+  else if (p.type === "wordle") renderWordlePuzzle(p, body);
+}
+
+function solvePuzzle(){
+  const p = currentPuzzle();
+  if (p.type === "wordle" && state.wordle){
+    state.wordleLog = { guesses:[...state.wordle.guesses], status:state.wordle.status };
   }
+  state.digits.push(p.reward);
+  state.rewardSource = state.puzzleIndex;
+  state.step = "reward";
+  route();
+}
 
-  // Dann die vom Spieler ausgewählten
-  if (selectedIndices.length === 0 && lockedCount === 0) {
-    const ph = document.createElement("span");
-    ph.className = "answer-placeholder";
-    ph.textContent = "Tippe die Silben in der richtigen Reihenfolge …";
-    answerArea.appendChild(ph);
-  } else {
-    selectedIndices.forEach(idx => {
-      const el = document.createElement("div");
-      el.className = "syllable in-answer";
-      el.textContent = shuffledSyllables[idx].text.toLowerCase();
-      el.addEventListener("click", () => removeFromAnswer(idx));
-      answerArea.appendChild(el);
+// ─── Text-Rätsel & Geheimcode ───
+function renderTextPuzzle(p, body){
+  if (p.type === "cipher"){
+    const chips = document.createElement("div");
+    chips.className = "cipher-chips";
+    p.chips.forEach(n => {
+      const c = document.createElement("div");
+      c.className = "cipher-chip";
+      c.textContent = n;
+      chips.appendChild(c);
     });
-    answerArea.classList.add("filled");
+    body.appendChild(chips);
   }
+  const input = document.createElement("input");
+  input.className = "text-input";
+  input.placeholder = "Deine Antwort …";
+  input.autocomplete = "off";
+  input.autocapitalize = "characters";
+  body.appendChild(input);
 
-  submitBtn.disabled = (selectedIndices.length + lockedCount) !== correctSyllables.length || gameOver;
-}
+  const btn = document.createElement("button");
+  btn.className = "btn-primary";
+  btn.textContent = "Prüfen";
+  body.appendChild(btn);
 
-function onSyllableClick(idx) {
-  if (gameOver) return;
-  const syl = shuffledSyllables[idx];
-  if (syl.originalIndex < lockedCount) return; // gesperrt
-  if (selectedIndices.includes(idx)) return; // schon gewählt
-
-  selectedIndices.push(idx);
-  renderPool();
-  renderAnswer();
-}
-
-function removeFromAnswer(idx) {
-  if (gameOver) return;
-  selectedIndices = selectedIndices.filter(i => i !== idx);
-  renderPool();
-  renderAnswer();
-}
-
-function resetSelection() {
-  if (gameOver) return;
-  selectedIndices = [];
-  renderPool();
-  renderAnswer();
-  hideMessage();
-}
-
-function submitGuess() {
-  if (gameOver) return;
-
-  // Baut das geratene Wort aus gesperrten + ausgewählten Silben
-  const guessParts = [];
-  for (let i = 0; i < lockedCount; i++) {
-    guessParts.push(correctSyllables[i]);
-  }
-  selectedIndices.forEach(idx => {
-    guessParts.push(shuffledSyllables[idx].text);
-  });
-
-  const guess = guessParts.join("");
-
-  if (guess.toLowerCase() === targetWord.toLowerCase()) {
-    handleWin();
-  } else {
-    handleWrong();
-  }
-}
-
-function handleWin() {
-  gameOver = true;
-  won = true;
-  answerArea.classList.add("correct");
-
-  // Alle Silben grün pulsieren lassen
-  answerArea.querySelectorAll(".syllable").forEach(el => {
-    el.classList.add("correct-pulse");
-  });
-
-  const attemptsUsed = 3 - attemptsLeft + 1;
-  showMessage("success", `🎉 Richtig! „${targetWord}“ – gelöst mit ${attemptsUsed} ${attemptsUsed === 1 ? "Versuch" : "Versuchen"}!`);
-
-  // Statistik aktualisieren
-  if (stats.lastWon !== todayKey) {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yKey = yesterday.getFullYear() + "-" + String(yesterday.getMonth() + 1).padStart(2, "0") + "-" + String(yesterday.getDate()).padStart(2, "0");
-
-    if (stats.lastWon === yKey) {
-      stats.streak++;
+  const submit = () => {
+    const accepted = (p.accept || [p.answer]).map(normalize);
+    if (accepted.includes(normalize(input.value))){
+      solvePuzzle();
     } else {
-      stats.streak = 1;
+      input.classList.add("wrong");
+      setTimeout(() => input.classList.remove("wrong"), 500);
+      showMessage($("message"), "error", "Nicht ganz … lies den Hinweis nochmal genau.");
     }
-    stats.won++;
-    stats.lastWon = todayKey;
+  };
+  btn.addEventListener("click", submit);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  input.focus();
+}
+
+// ─── Silben- & Buchstaben-Puzzle ───
+function buildTokens(p){
+  const tokens = p.mode === "letters" ? p.answer.split("") : p.tokens;
+  let shuffled = seededShuffle(tokens.map((t, i) => ({ t, i })), DAY_IDX * 31 + state.puzzleIndex * 7 + 13);
+  if (shuffled.map(x => x.t).join("") === tokens.join("") && tokens.length > 1){
+    shuffled.push(shuffled.shift());
   }
-  if (stats.lastPlayed !== todayKey) {
-    stats.played++;
-    stats.lastPlayed = todayKey;
-  }
-  saveStats(stats);
-  saveGameState();
-
-  finishGame();
+  return shuffled;
 }
 
-function handleWrong() {
-  attemptsLeft--;
-  answerArea.classList.add("wrong");
-  setTimeout(() => answerArea.classList.remove("wrong"), 500);
+function renderBuildPuzzle(p, body){
+  if (!state.build) state.build = { selected:[] };
+  const shuffled = buildTokens(p);
 
-  if (attemptsLeft > 0) {
-    // Eine weitere Silbe aufdecken
-    lockedCount++;
-    // Die aufgedeckte Silbe aus der Auswahl entfernen, falls sie drin war
-    selectedIndices = selectedIndices.filter(idx => {
-      return shuffledSyllables[idx].originalIndex >= lockedCount;
-    });
-    showMessage("error", `Nicht ganz! Tipp: Die erste${lockedCount > 1 ? "n " + lockedCount : ""} Silbe${lockedCount > 1 ? "n sind" : " ist"} jetzt aufgedeckt.`);
-    renderAttempts();
-    renderPool();
-    renderAnswer();
-    saveGameState();
-  } else {
-    handleLoss();
-  }
-}
+  const answerArea = document.createElement("div");
+  answerArea.className = "answer-area";
+  const pool = document.createElement("div");
+  pool.className = "token-pool";
+  const controls = document.createElement("div");
+  controls.className = "controls";
 
-function handleLoss() {
-  gameOver = true;
-  won = false;
+  const resetBtn = document.createElement("button");
+  resetBtn.className = "btn-secondary";
+  resetBtn.textContent = "Zurücksetzen";
+  const checkBtn = document.createElement("button");
+  checkBtn.className = "btn-primary";
+  checkBtn.textContent = "Prüfen";
+  controls.appendChild(resetBtn);
+  controls.appendChild(checkBtn);
 
-  // Lösung anzeigen
-  answerArea.innerHTML = "";
-  correctSyllables.forEach(s => {
-    const el = document.createElement("div");
-    el.className = "syllable in-answer";
-    el.style.background = "var(--wrong-dim)";
-    el.style.borderColor = "var(--wrong)";
-    el.textContent = s.toLowerCase();
-    answerArea.appendChild(el);
-  });
+  function render(){
+    answerArea.innerHTML = "";
+    answerArea.className = "answer-area";
+    pool.innerHTML = "";
 
-  showMessage("reveal", `Leider daneben. Das gesuchte Wort war:`);
-  resultWord.textContent = targetWord;
-  resultWord.classList.add("show");
-
-  if (stats.lastPlayed !== todayKey) {
-    stats.played++;
-    stats.lastPlayed = todayKey;
-  }
-  stats.streak = 0;
-  saveStats(stats);
-  saveGameState();
-
-  finishGame();
-}
-
-function finishGame() {
-  submitBtn.disabled = true;
-  resetBtn.disabled = true;
-  renderAttempts();
-  updateStreakDisplay();
-  showStats();
-  shareBtn.classList.add("show");
-  syllablePool.querySelectorAll(".syllable").forEach(el => {
-    el.style.pointerEvents = "none";
-    el.style.opacity = "0.4";
-  });
-}
-
-function showStats() {
-  document.getElementById("statPlayed").textContent = stats.played;
-  document.getElementById("statWon").textContent = stats.won;
-  document.getElementById("statStreak").textContent = stats.streak;
-  statsRow.classList.add("show");
-}
-
-function showMessage(type, text) {
-  message.className = "message show " + type;
-  message.textContent = text;
-}
-
-function hideMessage() {
-  message.className = "message";
-}
-
-function saveGameState() {
-  localStorage.setItem(storageKey, JSON.stringify({
-    attemptsLeft,
-    selectedIndices,
-    lockedCount,
-    gameOver,
-    won
-  }));
-}
-
-function restoreState(state) {
-  attemptsLeft = state.attemptsLeft;
-  selectedIndices = state.selectedIndices || [];
-  lockedCount = state.lockedCount || 0;
-  gameOver = state.gameOver;
-  won = state.won;
-
-  renderAttempts();
-  renderPool();
-  renderAnswer();
-
-  if (gameOver) {
-    if (won) {
-      answerArea.classList.add("correct");
-      showMessage("success", `🎉 Geschafft! Das Wort war „${targetWord}“.`);
+    if (state.build.selected.length === 0){
+      const ph = document.createElement("span");
+      ph.className = "answer-placeholder";
+      ph.textContent = p.mode === "letters"
+        ? "Tippe die Buchstaben in der richtigen Reihenfolge …"
+        : "Tippe die Silben in der richtigen Reihenfolge …";
+      answerArea.appendChild(ph);
     } else {
-      answerArea.innerHTML = "";
-      correctSyllables.forEach(s => {
+      answerArea.classList.add("filled");
+      state.build.selected.forEach(idx => {
         const el = document.createElement("div");
-        el.className = "syllable in-answer";
-        el.style.background = "var(--wrong-dim)";
-        el.style.borderColor = "var(--wrong)";
-        el.textContent = s.toLowerCase();
+        el.className = "token in-answer";
+        el.textContent = shuffled[idx].t;
+        el.addEventListener("click", () => {
+          state.build.selected = state.build.selected.filter(i => i !== idx);
+          render(); save();
+        });
         answerArea.appendChild(el);
       });
-      showMessage("reveal", `Das Wort war:`);
-      resultWord.textContent = targetWord;
-      resultWord.classList.add("show");
     }
-    finishGame();
-    showStats();
+
+    shuffled.forEach((tok, idx) => {
+      const el = document.createElement("div");
+      el.className = "token" + (state.build.selected.includes(idx) ? " used" : "");
+      el.textContent = tok.t;
+      el.addEventListener("click", () => {
+        if (state.build.selected.includes(idx)) return;
+        state.build.selected.push(idx);
+        render(); save();
+      });
+      pool.appendChild(el);
+    });
+
+    checkBtn.disabled = state.build.selected.length !== shuffled.length;
   }
+
+  resetBtn.addEventListener("click", () => {
+    state.build.selected = [];
+    $("message").className = "message";
+    render(); save();
+  });
+  checkBtn.addEventListener("click", () => {
+    const guess = state.build.selected.map(idx => shuffled[idx].t).join("");
+    if (normalize(guess) === normalize(p.answer)){
+      solvePuzzle();
+    } else {
+      answerArea.classList.add("wrong");
+      setTimeout(() => answerArea.classList.remove("wrong"), 500);
+      showMessage($("message"), "error", "Noch nicht richtig … probier eine andere Reihenfolge.");
+    }
+  });
+
+  body.appendChild(answerArea);
+  body.appendChild(pool);
+  body.appendChild(controls);
+  render();
 }
 
-function shareResult() {
-  const attemptsUsed = won ? (3 - attemptsLeft + 1) : "X";
-  const squares = won
-    ? "🟩".repeat(attemptsUsed) + "⬜".repeat(3 - attemptsUsed)
-    : "🟥🟥🟥";
+// ─── Wortschloss (Wordle-Mechanik) ───
+const KB_ROWS = [
+  ["Q","W","E","R","T","Z","U","I","O","P","Ü"],
+  ["A","S","D","F","G","H","J","K","L","Ö","Ä"],
+  ["ENTER","Y","X","C","V","B","N","M","⌫"]
+];
 
-  const text = `Silben-Salat ${todayKey}\n${squares}\n${won ? "Gelöst!" : "Leider nicht gelöst."} 🔥 Streak: ${stats.streak}\n\nKannst du das tägliche Wort auch erraten?`;
+function evaluateGuess(guess, answer){
+  const res = Array(guess.length).fill("absent");
+  const remaining = {};
+  for (let i = 0; i < guess.length; i++){
+    if (guess[i] === answer[i]) res[i] = "correct";
+    else remaining[answer[i]] = (remaining[answer[i]] || 0) + 1;
+  }
+  for (let i = 0; i < guess.length; i++){
+    if (res[i] === "correct") continue;
+    if (remaining[guess[i]] > 0){ res[i] = "present"; remaining[guess[i]]--; }
+  }
+  return res;
+}
 
-  if (navigator.share) {
-    navigator.share({ text }).catch(() => {});
-  } else {
-    navigator.clipboard.writeText(text).then(() => {
-      shareBtn.textContent = "Kopiert!";
-      setTimeout(() => shareBtn.textContent = "Ergebnis teilen", 2000);
+function renderWordlePuzzle(p, body){
+  if (!state.wordle) state.wordle = { guesses:[], current:"", status:"playing" };
+  const w = state.wordle;
+  const len = p.answer.length;
+
+  const grid = document.createElement("div");
+  grid.className = "wordle-grid";
+  const keyboard = document.createElement("div");
+  keyboard.className = "keyboard";
+  body.appendChild(grid);
+  body.appendChild(keyboard);
+
+  function keyStates(){
+    const states = {};
+    const rank = { absent:1, present:2, correct:3 };
+    w.guesses.forEach(g => {
+      evaluateGuess(g, p.answer).forEach((r, i) => {
+        const ch = g[i];
+        if (!states[ch] || rank[r] > rank[states[ch]]) states[ch] = r;
+      });
+    });
+    return states;
+  }
+
+  function render(){
+    grid.innerHTML = "";
+    for (let row = 0; row < p.tries; row++){
+      const rowEl = document.createElement("div");
+      rowEl.className = "wordle-row";
+      rowEl.id = "wordle-row-" + row;
+      const guess = w.guesses[row];
+      const evaluation = guess ? evaluateGuess(guess, p.answer) : null;
+      for (let col = 0; col < len; col++){
+        const cell = document.createElement("div");
+        cell.className = "wordle-cell";
+        if (guess){
+          cell.textContent = guess[col];
+          cell.classList.add(evaluation[col]);
+        } else if (row === w.guesses.length && w.status === "playing"){
+          cell.textContent = w.current[col] || "";
+          if (w.current[col]) cell.classList.add("filled");
+        }
+        rowEl.appendChild(cell);
+      }
+      grid.appendChild(rowEl);
+    }
+
+    keyboard.innerHTML = "";
+    const states = keyStates();
+    KB_ROWS.forEach(row => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "kb-row";
+      row.forEach(key => {
+        const btn = document.createElement("button");
+        btn.className = "kb-key" + (key.length > 1 ? " wide" : "");
+        btn.textContent = key;
+        if (states[key]) btn.classList.add(states[key]);
+        btn.addEventListener("click", () => handleKey(key));
+        rowEl.appendChild(btn);
+      });
+      keyboard.appendChild(rowEl);
+    });
+  }
+
+  function handleKey(key){
+    if (w.status !== "playing") return;
+    if (key === "ENTER") submitGuess();
+    else if (key === "⌫") { w.current = w.current.slice(0, -1); render(); save(); }
+    else if (w.current.length < len){ w.current += key; render(); save(); }
+  }
+
+  function submitGuess(){
+    if (w.current.length !== len){
+      const rowEl = $("wordle-row-" + w.guesses.length);
+      if (rowEl){
+        rowEl.classList.add("shake");
+        setTimeout(() => rowEl.classList.remove("shake"), 500);
+      }
+      showMessage($("message"), "error", "Das Wort braucht " + len + " Buchstaben.");
+      return;
+    }
+    w.guesses.push(w.current);
+    const guess = w.current;
+    w.current = "";
+    $("message").className = "message";
+
+    if (guess === p.answer){
+      w.status = "won";
+      render(); save();
+      showMessage($("message"), "success", "🔓 Klick! Das Wortschloss springt auf.");
+      setTimeout(solvePuzzle, 1200);
+    } else if (w.guesses.length >= p.tries){
+      w.status = "lost";
+      render(); save();
+      showMessage($("message"), "error", "Das Schloss bleibt stur. Die Lösung lautet „" + p.answer + "“ – die Spur kannst du trotzdem aufnehmen.");
+      const next = document.createElement("button");
+      next.className = "btn-primary";
+      next.textContent = "Weiter zur nächsten Spur";
+      next.addEventListener("click", solvePuzzle);
+      $("puzzleBody").appendChild(next);
+    } else {
+      render(); save();
+    }
+  }
+
+  render();
+
+  // Physische Tastatur
+  if (!renderWordlePuzzle.bound){
+    renderWordlePuzzle.bound = true;
+    document.addEventListener("keydown", e => {
+      if (state.step !== "puzzle") return;
+      const p = currentPuzzle();
+      if (!p || p.type !== "wordle" || !state.wordle) return;
+      if (e.key === "Enter") handleKey("ENTER");
+      else if (e.key === "Backspace") handleKey("⌫");
+      else if (/^[a-zA-ZäöüÄÖÜ]$/.test(e.key)) handleKey(e.key.toUpperCase());
     });
   }
 }
 
-// ─── Event Listeners ───
-resetBtn.addEventListener("click", resetSelection);
-submitBtn.addEventListener("click", submitGuess);
-shareBtn.addEventListener("click", shareResult);
+// ─── Fund / Ziffer ───
+function renderReward(){
+  const p = SCENARIO.puzzles[state.rewardSource];
+  $("rewardText").textContent = p.rewardText;
+  $("rewardLabel").textContent = "Die " + DIGIT_WORDS[state.rewardSource] + " Ziffer lautet";
+  const digit = $("rewardDigit");
+  digit.textContent = p.reward;
+  digit.style.animation = "none";
+  void digit.offsetWidth;
+  digit.style.animation = "";
+}
+$("rewardNextBtn").addEventListener("click", () => {
+  state.puzzleIndex++;
+  state.wordle = null;
+  state.build = null;
+  state.step = state.puzzleIndex < SCENARIO.puzzles.length ? "puzzle" : "keypad";
+  route();
+});
+
+// ─── Zahlenschloss ───
+function renderKeypad(){
+  renderProgress("keypadProgress");
+  $("keypadMessage").className = "message";
+  state.keypadInput = [];
+  renderCodeDisplay();
+
+  const keypad = $("keypad");
+  keypad.innerHTML = "";
+  ["1","2","3","4","5","6","7","8","9","C","0","OK"].forEach(k => {
+    const btn = document.createElement("button");
+    btn.className = "kp-key" + (k === "C" || k === "OK" ? " action" : "");
+    btn.textContent = k;
+    btn.addEventListener("click", () => handleKeypad(k));
+    keypad.appendChild(btn);
+  });
+}
+
+function renderCodeDisplay(){
+  const display = $("codeDisplay");
+  display.innerHTML = "";
+  display.classList.remove("wrong");
+  for (let i = 0; i < 3; i++){
+    const slot = document.createElement("div");
+    slot.className = "code-slot" + (state.keypadInput[i] !== undefined ? " filled" : "");
+    slot.textContent = state.keypadInput[i] ?? "·";
+    display.appendChild(slot);
+  }
+}
+
+function handleKeypad(k){
+  if (k === "C"){
+    state.keypadInput = [];
+    renderCodeDisplay();
+  } else if (k === "OK"){
+    if (state.keypadInput.length < 3){
+      showMessage($("keypadMessage"), "error", "Der Code hat drei Ziffern.");
+      return;
+    }
+    if (state.keypadInput.join("") === state.digits.join("")){
+      escapeRoom();
+    } else {
+      const display = $("codeDisplay");
+      display.classList.add("wrong");
+      showMessage($("keypadMessage"), "error", "Das Schloss gibt nicht nach … prüf die Reihenfolge der Ziffern.");
+      setTimeout(() => {
+        state.keypadInput = [];
+        renderCodeDisplay();
+      }, 500);
+    }
+  } else if (state.keypadInput.length < 3){
+    state.keypadInput.push(k);
+    renderCodeDisplay();
+  }
+}
+
+// ─── Geschafft ───
+function escapeRoom(){
+  state.escaped = true;
+  state.step = "win";
+  if (stats.lastEscaped !== TODAY){
+    const y = new Date();
+    y.setDate(y.getDate() - 1);
+    const yKey = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+    stats.streak = stats.lastEscaped === yKey ? stats.streak + 1 : 1;
+    stats.escaped++;
+    stats.lastEscaped = TODAY;
+  }
+  route();
+}
+
+function renderWin(){
+  $("outroText").textContent = SCENARIO.outro;
+  $("statEscaped").textContent = stats.escaped;
+  $("statStreak").textContent = stats.streak;
+}
+
+$("shareBtn").addEventListener("click", () => {
+  let text = "🚪 EXIT – Das tägliche Zimmer #" + ROOM_NR + "\n";
+  text += "📅 " + new Date().toLocaleDateString("de-DE") + "\n";
+  text += "🔓 Entkommen! 🔥 Streak: " + stats.streak + "\n";
+  if (state.wordleLog){
+    text += "\n";
+    state.wordleLog.guesses.forEach(g => {
+      evaluateGuess(g, SCENARIO.puzzles.find(p => p.type === "wordle").answer).forEach(r => {
+        text += r === "correct" ? "🟩" : r === "present" ? "🟨" : "⬛";
+      });
+      text += "\n";
+    });
+    if (state.wordleLog.status === "lost") text += "(Wortschloss geknackt – mit Hilfe)\n";
+  }
+  text += "\nSchaffst du das heutige Zimmer auch?\nhttps://harad94.github.io/taegliches-raetsel/";
+
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else navigator.clipboard.writeText(text).then(() => {
+    $("shareBtn").textContent = "Kopiert!";
+    setTimeout(() => $("shareBtn").textContent = "Ergebnis teilen", 2000);
+  });
+});
 
 // ─── Start ───
-init();
+route();
 </script>
 </body>
 </html>
