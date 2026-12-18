@@ -1,50 +1,41 @@
-# Silben-Salat 🍜
+# EXIT – Das tägliche Zimmer 🚪
 
-**Das tägliche Worträtsel – kein Wordle-Klon, sondern ein eigenes Spiel.**
+**Worträtsel trifft Escape-Room: jeden Tag ein neues Zimmer, das du nur mit Worträtseln verlassen kannst.**
 
 ## Spielprinzip
 
-Jeden Tag gibt es ein neues deutsches Wort. Das Wort wird in **Silben zerlegt und durcheinandergewürfelt**. Dazu erhältst du einen **Rätsel-Hinweis**.
+Du bist in einem Raum eingesperrt (Hexenküche, Observatorium, Schatzschiff …). Um zu entkommen, musst du **drei Spuren** verfolgen:
 
-Deine Aufgabe: **Klicke die Silben in der richtigen Reihenfolge**, um das gesuchte Wort zu rekonstruieren.
+| Rätseltyp | Mechanik |
+|---|---|
+| 📝 **Text-Rätsel** | Klassische Knobelfragen mit Texteingabe |
+| 🔢 **Geheimcode** | Zahlenreihen entschlüsseln (A = 1, B = 2 … Z = 26) |
+| 🍜 **Silben- / Buchstaben-Puzzle** | Durcheinandergewürfelte Teile zusammensetzen |
+| 🟩 **Wortschloss** | Wordle-Mechanik: 5 Buchstaben, 5 Versuche, farbiges Feedback + Tastatur |
 
-### Regeln
+Jede gelöste Spur liefert **eine Ziffer**. Aus allen drei Ziffern besteht der **Code des Zahlenschlosses** an der Ausgangstür – erst damit ist der Raum geknackt. 🔓
 
-- Du hast **3 Versuche** pro Tag
-- Nach jedem Fehlversuch wird eine weitere Silbe als **Hilfe aufgedeckt** (zuerst die erste, dann die ersten zwei, …)
-- Schaffst du es nicht in 3 Versuchen, wird die Lösung gezeigt
-- Dein **Streak** zählt, wie viele Tage in Folge du gewonnen hast
-
-### Beispiel
-
-> *Hinweis: „Ich drehe mich der Sonne zu und trage goldgelbe Blüten.“*
->
-> Durcheinandergewürfelte Silben: `me` · `Son` · `blu` · `nen`
->
-> Lösung: **Son-nen-blu-me** → **Sonnenblume** 🌻
+- **7 Räume** wechseln sich täglich ab – jede Woche ein neuer Zyklus
+- **Streak** zählt aufeinanderfolgende Tage mit erfolgreicher Flucht
+- Spielstand wird im `localStorage` gespeichert – du kannst jederzeit weitermachen
+- Am Wortschloss scheitern? Kein Game over: Die Lösung wird gezeigt, die Spur geht weiter
 
 ## Technik
 
 - Eine einzige `index.html` – kein Build, keine Dependencies
-- Reines HTML/CSS/JavaScript
-- Spielstand & Statistik werden im `localStorage` gespeichert
-- Das Tageswort wird deterministisch aus dem Datum abgeleitet
-- Responsives Design für Handy & Desktop
+- Reines HTML/CSS/JavaScript, responsiv für Handy & Desktop
+- Tagesraum wird deterministisch aus dem Datum abgeleitet
 
 ## Lokal starten
 
-Einfach die `index.html` im Browser öffnen – fertig.
-
-Oder mit einem lokalen Server:
+Einfach `index.html` im Browser öffnen, oder:
 
 ```bash
 python3 -m http.server 8000
 # → http://localhost:8000
 ```
 
-## Auf GitHub Pages hosten
+## Online
 
-1. Repo **Settings → Pages**
-2. Source: **Deploy from a branch**
-3. Branch: **main**, Ordner: **/ (root)**
-4. Speichern – die App ist unter `https://<user>.github.io/taegliches-raetsel/` erreichbar
+Läuft via GitHub Pages unter `https://<user>.github.io/taegliches-raetsel/`
+(Settings → Pages → Deploy from a branch → `main` / `/ (root)`).
