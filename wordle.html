@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Wordle – 7 Letters</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f0e17; --surface:#1a1825; --surface-2:#252231; --border:#3a3550;
+  --text:#fffffe; --text-dim:#a7a9be; --accent:#ff8906; --accent-hover:#ff9f3a;
+  --correct:#2cb67d; --present:#c9b458; --absent:#3a3550; --wrong:#e53170;
+  --cell:min(54px,calc((100vw - 78px)/7));
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+[hidden]{display:none!important;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:14px 12px 24px;display:flex;flex-direction:column;align-items:center;}
+header,main,footer{width:100%;max-width:520px;}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 0 16px;border-bottom:1px solid var(--border);}
+h1{font-size:1.25rem;letter-spacing:.08em;text-align:center;white-space:nowrap;}
+h1 span{color:var(--accent);}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+.back-link{font-size:.8rem;font-weight:700;justify-self:start;}
+.streak{justify-self:end;font-size:.85rem;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:6px 10px;white-space:nowrap;}
+.subtitle{text-align:center;color:var(--text-dim);font-size:.85rem;margin:16px 0 14px;}
+.board{display:grid;grid-template-rows:repeat(6,auto);gap:6px;width:max-content;margin:0 auto;}
+.row{display:grid;grid-template-columns:repeat(7,var(--cell));gap:6px;}
+.row.shake{animation:shake .4s;}
+.cell{width:var(--cell);height:var(--cell);border:2px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.15rem,5vw,1.65rem);font-weight:800;text-transform:uppercase;background:var(--surface);transition:background .15s,border-color .15s;}
+.cell.filled{border-color:var(--text-dim);animation:pop .1s;}
+.cell.correct{background:var(--correct);border-color:var(--correct);color:var(--bg);}
+.cell.present{background:var(--present);border-color:var(--present);color:var(--bg);}
+.cell.absent{background:var(--absent);border-color:var(--absent);color:var(--text-dim);}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+@keyframes pop{0%{transform:scale(.85);}100%{transform:scale(1);}}
+.message{min-height:40px;max-width:100%;width:max-content;margin:12px auto 8px;padding:10px 16px;border-radius:8px;background:var(--text);color:var(--bg);font-size:.85rem;font-weight:700;text-align:center;opacity:0;transition:opacity .15s;pointer-events:none;}
+.message.show{opacity:1;}
+.message.error{background:var(--wrong);color:var(--text);}
+.keyboard{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:4px;touch-action:manipulation;}
+.kb-row{display:flex;gap:5px;width:100%;justify-content:center;}
+.key{flex:1;min-width:0;height:54px;padding:0 2px;border:0;border-radius:6px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:clamp(.68rem,2.8vw,.95rem);font-weight:800;text-transform:uppercase;cursor:pointer;}
+.key.wide{flex:1.55;font-size:clamp(.55rem,2.2vw,.72rem);}
+.key:hover{filter:brightness(1.15);}
+.key.correct{background:var(--correct);color:var(--bg);}
+.key.present{background:var(--present);color:var(--bg);}
+.key.absent{background:var(--absent);color:var(--text-dim);}
+.result{margin-top:14px;padding:20px 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;text-align:center;}
+.result h2{font-size:1.35rem;margin-bottom:8px;}
+.result p{color:var(--text-dim);line-height:1.5;margin-bottom:16px;}
+.result p strong{color:var(--text);letter-spacing:.12em;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.stat{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 4px;}
+.stat strong{display:block;color:var(--accent);font-size:1.35rem;}
+.stat span{display:block;color:var(--text-dim);font-size:.62rem;text-transform:uppercase;letter-spacing:.04em;margin-top:3px;}
+button{font-family:inherit;}
+.share-button{padding:12px 24px;border:0;border-radius:10px;background:var(--accent);color:var(--bg);font-size:.95rem;font-weight:800;cursor:pointer;}
+.share-button:hover{background:var(--accent-hover);}
+.help{margin-top:18px;color:var(--text-dim);font-size:.88rem;line-height:1.6;}
+.help summary{color:var(--text);font-weight:700;cursor:pointer;}
+.help p{margin-top:10px;}
+.help .examples{margin-top:10px;display:grid;gap:6px;}
+.example{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.example b{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:4px;font-size:.8rem;}
+.example .correct{background:var(--correct);color:var(--bg);}
+.example .present{background:var(--present);color:var(--bg);}
+.example .absent{background:var(--absent);}
+footer{margin-top:22px;text-align:center;font-size:.8rem;line-height:1.6;}
+@media(max-width:370px){
+  body{padding-left:8px;padding-right:8px;}
+  h1{font-size:1.05rem;}
+  .back-link{font-size:.7rem;}
+  .streak{font-size:.75rem;padding:5px 8px;}
+  .key{height:50px;}
+  .kb-row{gap:3px;}
+  .row,.board{gap:4px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back-link" href="index.html">← EXIT</a>
+  <h1>WORDLE <span>7</span></h1>
+  <div class="streak" title="Current streak">🔥 <span id="streak">0</span></div>
+</header>
+<main>
+  <div class="subtitle" id="subtitle">Daily English word · 7 letters · 6 tries</div>
+  <div class="board" id="board" aria-label="Guess grid"></div>
+  <div class="message" id="message" role="status" aria-live="polite"></div>
+  <div class="keyboard" id="keyboard" aria-label="Keyboard"></div>
+  <section class="result" id="result" hidden>
+    <h2 id="resultTitle"></h2>
+    <p id="resultText"></p>
+    <div class="stats">
+      <div class="stat"><strong id="statPlayed">0</strong><span>Played</span></div>
+      <div class="stat"><strong id="statWinRate">0%</strong><span>Win rate</span></div>
+      <div class="stat"><strong id="statStreak">0</strong><span>Streak</span></div>
+      <div class="stat"><strong id="statBest">0</strong><span>Best</span></div>
+    </div>
+    <button class="share-button" id="shareButton">Share result</button>
+  </section>
+  <details class="help">
+    <summary>How to play</summary>
+    <p>Guess the daily English word in six tries. Every guess must be a valid seven-letter word from the game's word list. After each guess, the tile colors show how close you are.</p>
+    <div class="examples">
+      <div class="example"><b class="correct">A</b><span>is in the word and in the correct spot.</span></div>
+      <div class="example"><b class="present">B</b><span>is in the word but in the wrong spot.</span></div>
+      <div class="example"><b class="absent">C</b><span>is not in the word.</span></div>
+    </div>
+    <p>You can use the on-screen keyboard or your physical keyboard. A new word is available every day at 00:00 UTC.</p>
+  </details>
+</main>
+<footer><a href="index.html">← Back to EXIT: Das tägliche Zimmer</a></footer>
+<script>
+"use strict";
+const WORD_LENGTH=7;
+const MAX_GUESSES=6;
+const EPOCH_UTC=Date.UTC(2025,0,1);
+const SHARE_URL="https://harad94.github.io/taegliches-raetsel/wordle.html";
+const ANSWERS=[
+  "ability","account","achieve","ancient","another","article","average",
+  "balance","battery","because","believe","benefit","between","billion","biology",
+  "builder","capital","captain","careful","central","century","certain","chamber",
+  "channel","chapter","citizen","classic","climate","closing","comfort","command",
+  "comment","company","compare","concern","contain","control","correct","council",
+  "country","current","defense","deliver","develop","discuss","disease","diamond",
+  "economy","element","english","evening","exactly","example","explain","feeling",
+  "finally","foreign","forever","fortune","forward","freedom","general","herself",
+  "himself","history","however","hundred","husband","imagine","improve","include",
+  "instead","involve","journey","kitchen","letters","machine","manager","measure",
+  "medical","meeting","mention","message","million","mission","morning","mystery",
+  "natural","network","nothing","offense","officer","outside","partner","patient",
+  "pattern","perform","perhaps","picture","popular","prepare","present","prevent",
+  "private","problem","process","produce","product","program","project","protect",
+  "provide","purpose","quality","quickly","rainbow","reading","reality","realize",
+  "receive","reflect","require","respond","science","section","serious","service",
+  "several","similar","society","soldier","someone","special","station","student",
+  "subject","success","suggest","support","surface","teacher","thought","through",
+  "tonight","various","welcome","western","whether","without","writing"
+];
+const EXTRA_GUESSES=[
+  "against","airline","airport","amazing","anxiety","arrival","artwork","assault",
+  "attempt","bicycle","brother","cabinet","carrier","catalog","ceiling","chicken",
+  "chronic","circuit","college","combine","context","crystal","culture","dancing",
+  "decades","decline","default","density","deposit","desktop","despite","destroy",
+  "drawing","educate","inquiry","leisure","liberal","library","license","mandate",
+  "massive","maximum","meaning","mercury","migrant","mineral","minimum","mistake",
+  "monitor","neither","nervous","neutral","nominal","notable","nowhere","nuclear",
+  "nurture","observe","obvious","opening","opinion","optimal","orchard","organic",
+  "outcome","outdoor","outline","overall","package","painful","painter","partial",
+  "passage","passion","passive","pasture","payment","penalty","pending","pension",
+  "percent","perfect","plastic","poverty","precise","predict","premium","profile",
+  "promise","promote","pronoun","protein","protest","publish","quarter","recover",
+  "recruit","refusal","regular","removal","replace","request","reserve","resolve",
+  "restart","restore","retreat","satisfy","sausage","scandal","scatter","segment",
+  "seminar","setting","shallow","shelter","sitting","speaker","species","sponsor",
+  "stomach","storage","strange","stretch","suppose","supreme","surgery","survive",
+  "suspect","sustain","swallow"
+];
+const VALID_GUESSES=new Set([...ANSWERS,...EXTRA_GUESSES]);
+const KEY_ROWS=[["Q","W","E","R","T","Y","U","I","O","P"],["A","S","D","F","G","H","J","K","L"],["ENTER","Z","X","C","V","B","N","M","BACK"]];
+const now=new Date();
+const todayUtc=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+const dayNumber=Math.floor((todayUtc-EPOCH_UTC)/86400000);
+const dateKey=new Date(todayUtc).toISOString().slice(0,10);
+const yesterdayKey=new Date(todayUtc-86400000).toISOString().slice(0,10);
+const puzzleNumber=dayNumber+1;
+const answer=ANSWERS[((dayNumber%ANSWERS.length)+ANSWERS.length)%ANSWERS.length].toUpperCase();
+const gameKey=`english-wordle-7-${dateKey}`;
+const statsKey="english-wordle-7-stats";
+const board=document.getElementById("board");
+const keyboard=document.getElementById("keyboard");
+const message=document.getElementById("message");
+const result=document.getElementById("result");
+const shareButton=document.getElementById("shareButton");
+let messageTimer;
+let rows=[];
+let keys=new Map();
+function loadJSON(key,fallback){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
+    return value??fallback;
+  }catch{
+    return fallback;
+  }
+}
+function storeJSON(key,value){
+  try{
+    localStorage.setItem(key,JSON.stringify(value));
+  }catch{
+  }
+}
+function freshGame(){
+  return {guesses:[],current:"",status:"playing"};
+}
+function loadGame(){
+  const saved=loadJSON(gameKey,null);
+  if(!saved||!Array.isArray(saved.guesses))return freshGame();
+  return {
+    guesses:saved.guesses.filter(guess=>typeof guess==="string"&&/^[A-Z]{7}$/.test(guess)).slice(0,MAX_GUESSES),
+    current:typeof saved.current==="string"?saved.current.replace(/[^A-Z]/g,"").slice(0,WORD_LENGTH):"",
+    status:["playing","won","lost"].includes(saved.status)?saved.status:"playing"
+  };
+}
+let game=loadGame();
+let stats=loadJSON(statsKey,{played:0,wins:0,streak:0,bestStreak:0,lastPlayed:null,lastWin:null});
+function saveGame(){
+  storeJSON(gameKey,game);
+}
+function evaluateGuess(guess,target){
+  const evaluation=Array(WORD_LENGTH).fill("absent");
+  const remaining={};
+  for(let i=0;i<WORD_LENGTH;i++){
+    if(guess[i]===target[i])evaluation[i]="correct";
+    else remaining[target[i]]=(remaining[target[i]]||0)+1;
+  }
+  for(let i=0;i<WORD_LENGTH;i++){
+    if(evaluation[i]==="correct")continue;
+    if(remaining[guess[i]]>0){
+      evaluation[i]="present";
+      remaining[guess[i]]--;
+    }
+  }
+  return evaluation;
+}
+function buildBoard(){
+  for(let rowIndex=0;rowIndex<MAX_GUESSES;rowIndex++){
+    const row=document.createElement("div");
+    row.className="row";
+    const cells=[];
+    for(let column=0;column<WORD_LENGTH;column++){
+      const cell=document.createElement("div");
+      cell.className="cell";
+      row.appendChild(cell);
+      cells.push(cell);
+    }
+    board.appendChild(row);
+    rows.push({element:row,cells});
+  }
+}
+function buildKeyboard(){
+  KEY_ROWS.forEach(keyRow=>{
+    const row=document.createElement("div");
+    row.className="kb-row";
+    keyRow.forEach(value=>{
+      const key=document.createElement("button");
+      key.type="button";
+      key.className="key"+(value.length>1?" wide":"");
+      key.textContent=value==="BACK"?"⌫":value;
+      key.setAttribute("aria-label",value==="BACK"?"Backspace":value);
+      key.addEventListener("click",()=>handleKey(value));
+      row.appendChild(key);
+      keys.set(value,key);
+    });
+    keyboard.appendChild(row);
+  });
+}
+function keyboardStates(){
+  const states={};
+  const rank={absent:1,present:2,correct:3};
+  game.guesses.forEach(guess=>{
+    evaluateGuess(guess,answer).forEach((state,index)=>{
+      const letter=guess[index];
+      if(!states[letter]||rank[state]>rank[states[letter]])states[letter]=state;
+    });
+  });
+  return states;
+}
+function renderBoard(){
+  rows.forEach((row,rowIndex)=>{
+    const guess=game.guesses[rowIndex];
+    const evaluation=guess?evaluateGuess(guess,answer):null;
+    row.cells.forEach((cell,column)=>{
+      cell.className="cell";
+      cell.textContent="";
+      if(guess){
+        cell.textContent=guess[column];
+        cell.classList.add(evaluation[column]);
+      }else if(rowIndex===game.guesses.length&&game.status==="playing"&&game.current[column]){
+        cell.textContent=game.current[column];
+        cell.classList.add("filled");
+      }
+    });
+  });
+}
+function renderKeyboard(){
+  const states=keyboardStates();
+  keys.forEach((key,value)=>{
+    key.classList.remove("correct","present","absent");
+    if(states[value])key.classList.add(states[value]);
+    key.disabled=game.status!=="playing";
+  });
+}
+function renderResult(){
+  document.getElementById("streak").textContent=stats.streak;
+  if(game.status==="playing"){
+    result.hidden=true;
+    return;
+  }
+  const won=game.status==="won";
+  const titles=["Incredible!","Excellent!","Great job!","Well done!","Nice!","Phew!"];
+  document.getElementById("resultTitle").textContent=won?titles[game.guesses.length-1]:"Good try!";
+  document.getElementById("resultText").innerHTML=won
+    ?`Solved in ${game.guesses.length}/6. Come back tomorrow for a new word.`
+    :`The word was <strong>${answer}</strong>. Come back tomorrow for a new word.`;
+  document.getElementById("statPlayed").textContent=stats.played;
+  document.getElementById("statWinRate").textContent=(stats.played?Math.round(stats.wins/stats.played*100):0)+"%";
+  document.getElementById("statStreak").textContent=stats.streak;
+  document.getElementById("statBest").textContent=stats.bestStreak;
+  result.hidden=false;
+}
+function render(){
+  renderBoard();
+  renderKeyboard();
+  renderResult();
+}
+function showMessage(text,type=""){
+  clearTimeout(messageTimer);
+  message.textContent=text;
+  message.className="message show"+(type?" "+type:"");
+  messageTimer=setTimeout(()=>{
+    message.className="message";
+  },1800);
+}
+function shakeCurrentRow(){
+  const row=rows[game.guesses.length];
+  if(!row)return;
+  row.element.classList.remove("shake");
+  void row.element.offsetWidth;
+  row.element.classList.add("shake");
+  setTimeout(()=>row.element.classList.remove("shake"),450);
+}
+function updateStats(){
+  if(stats.lastPlayed===dateKey)return;
+  stats.played++;
+  if(game.status==="won"){
+    stats.wins++;
+    stats.streak=stats.lastWin===yesterdayKey?stats.streak+1:1;
+    stats.bestStreak=Math.max(stats.bestStreak,stats.streak);
+    stats.lastWin=dateKey;
+  }else{
+    stats.streak=0;
+  }
+  stats.lastPlayed=dateKey;
+  storeJSON(statsKey,stats);
+}
+function submitGuess(){
+  if(game.status!=="playing")return;
+  const guess=game.current;
+  if(guess.length!==WORD_LENGTH){
+    shakeCurrentRow();
+    showMessage("Not enough letters","error");
+    return;
+  }
+  if(!VALID_GUESSES.has(guess.toLowerCase())){
+    shakeCurrentRow();
+    showMessage("Not in word list","error");
+    return;
+  }
+  game.guesses.push(guess);
+  game.current="";
+  if(guess===answer)game.status="won";
+  else if(game.guesses.length===MAX_GUESSES)game.status="lost";
+  if(game.status!=="playing")updateStats();
+  saveGame();
+  render();
+}
+function handleKey(key){
+  if(game.status!=="playing")return;
+  if(key==="ENTER"){
+    submitGuess();
+    return;
+  }
+  if(key==="BACK"){
+    game.current=game.current.slice(0,-1);
+  }else if(/^[A-Z]$/.test(key)&&game.current.length<WORD_LENGTH){
+    game.current+=key;
+  }else{
+    return;
+  }
+  saveGame();
+  render();
+}
+function resultText(){
+  const score=game.status==="won"?game.guesses.length:"X";
+  const lines=[`English Wordle 7 #${puzzleNumber} ${score}/6`,""];
+  game.guesses.forEach(guess=>{
+    lines.push(evaluateGuess(guess,answer).map(state=>state==="correct"?"🟩":state==="present"?"🟨":"⬛").join(""));
+  });
+  lines.push("",`🔥 Streak: ${stats.streak}`,SHARE_URL);
+  return lines.join("\n");
+}
+function fallbackCopy(text){
+  const textarea=document.createElement("textarea");
+  textarea.value=text;
+  textarea.style.position="fixed";
+  textarea.style.opacity="0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+}
+shareButton.addEventListener("click",async()=>{
+  const text=resultText();
+  if(navigator.share){
+    try{
+      await navigator.share({text});
+      return;
+    }catch{
+    }
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch{
+    fallbackCopy(text);
+  }
+  shareButton.textContent="Copied!";
+  setTimeout(()=>shareButton.textContent="Share result",2000);
+});
+document.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.key==="Enter"){
+    event.preventDefault();
+    handleKey("ENTER");
+  }else if(event.key==="Backspace"){
+    event.preventDefault();
+    handleKey("BACK");
+  }else if(/^[a-zA-Z]$/.test(event.key)){
+    handleKey(event.key.toUpperCase());
+  }
+});
+document.getElementById("subtitle").textContent=`#${puzzleNumber} · ${new Date(todayUtc).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})} · 7 letters · 6 tries`;
+buildBoard();
+buildKeyboard();
+render();
+</script>
+</body>
+</html>
