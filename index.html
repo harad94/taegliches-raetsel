@@ -93,6 +93,9 @@ button{padding:12px 28px;border-radius:12px;font-size:1rem;font-weight:700;curso
 .stat-value{font-size:1.4rem;font-weight:800;color:var(--accent);}
 .stat-label{font-size:.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;}
 .tomorrow{font-size:.85rem;color:var(--text-dim);}
+.mode-nav{width:100%;max-width:480px;margin:-8px 0 16px;text-align:right;}
+.mode-nav a{color:var(--accent);font-size:.85rem;font-weight:700;text-decoration:none;}
+.mode-nav a:hover{text-decoration:underline;}
 footer{margin-top:32px;color:var(--text-dim);font-size:.8rem;text-align:center;line-height:1.6;}
 </style>
 </head>
@@ -102,6 +105,10 @@ footer{margin-top:32px;color:var(--text-dim);font-size:.8rem;text-align:center;l
   <h1>EXIT<span class="accent">:</span> Zimmer <span id="roomNr"></span></h1>
   <div class="streak">🔥 <span id="streakCount">0</span></div>
 </header>
+
+<nav class="mode-nav" aria-label="Spielmodi">
+  <a href="wordle.html">🇩🇪 Deutsches Wordle · 7 Buchstaben →</a>
+</nav>
 
 <main>
   <div class="date-display" id="dateDisplay"></div>
