@@ -1,6 +1,6 @@
 # Tägliche Rätsel: EXIT & Deutsches Wordle 🚪🟩
 
-Zwei eigenständige Spiele in einem Repository – ohne Build und ohne externe Dependencies.
+Zwei eigenständige Spiele in einem Repository – der Spielbetrieb benötigt keinen Build und keine externen Laufzeit-Abhängigkeiten.
 
 ## EXIT – Das tägliche Zimmer 🚪
 
@@ -28,21 +28,23 @@ Das klassische **Wordle mit deutschen Wörtern und sieben statt fünf Buchstaben
 
 - Jeden Tag ein neues deutsches Wort mit **7 Buchstaben**, weltweit einheitlich um **00:00 UTC** gewechselt
 - **6 Versuche** und farbiges Feedback wie bei Wordle
-- Deutsches QWERTZ-Layout mit Ä/Ö/Ü auf dem Bildschirm plus physische Tastatur
+- Deutsches QWERTZ-Layout mit Ä/Ö/Ü/ß auf dem Bildschirm plus physische Tastatur
 - Korrekte Behandlung wiederholter Buchstaben
-- Ratewörter werden gegen eine integrierte deutsche Wortliste geprüft
+- **35.986 akzeptierte Lösungs- und Ratewörter**, darunter 620 Wörter mit ß
 - Statistik, Siegquote, Serie und teilbares Ergebnis mit Emoji-Raster
 - Spielstand und Statistik bleiben nach einem Neuladen erhalten
 
-Über den Link **„Deutsches Wordle · 7 Buchstaben“** auf der Startseite erreichbar; von dort führt ein Link zurück zu EXIT.
+Über den Link **„Deutsches Wordle · 7 Buchstaben“** auf der Startseite erreichbar; von dort führt ein Link zurück zu EXIT. Quellen, Filterregeln und Grenzen der freien Wortliste sind in [`WORTLISTE.md`](WORTLISTE.md) dokumentiert.
 
 ## Technik
 
 - Reines HTML/CSS/JavaScript, responsiv für Handy & Desktop
 - `index.html`: EXIT-Spiel
 - `wordle.html`: deutsches Wordle mit 7 Buchstaben
-- Keine Packages, kein Build, keine Laufzeit-Abhängigkeiten
+- `wordlist.js`: erzeugte Lösungs- und Ratewörter
+- `scripts/`: Wortlisten-Generator, kuratierte Lösungen und lokale Sperrliste
 - Tägliche Wörter werden deterministisch aus dem UTC-Datum abgeleitet
+- Zum Neugenerieren der Wortliste wird Python 3 ohne zusätzliche Packages verwendet; das Spiel selbst benötigt kein Python
 
 ## Lokal starten
 
