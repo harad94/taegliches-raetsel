@@ -30,7 +30,10 @@ Jede gelöste Spur liefert **eine Ziffer**. Aus allen drei Ziffern besteht der *
 Ein deutsches **Worträtsel mit sieben Buchstaben**, als eigener Spielmodus unter [`wordle.html`](wordle.html).
 
 - Jeden Tag ein neues deutsches Wort mit **7 Buchstaben**, weltweit einheitlich um **00:00 UTC** gewechselt
-- **6 Versuche** und farbiges Feedback beim Raten
+- **7 Versuche** und farbiges Feedback beim Raten
+- **Fixierte grüne Positionen:** Richtige Buchstaben werden in den nächsten Reihen automatisch eingesetzt und mit einem Schloss markiert
+- **Klare Tastaturregeln:** Graue Tasten sind gesperrt, gelbe bleiben nutzbar; grüne Tasten bleiben für weitere Vorkommen desselben Buchstabens offen
+- **Aufgeben bei Festfahren:** Ein Button mit kurzer Rückfrage beendet die Runde als verloren und zeigt die Lösung, ohne die Fixierungsregeln aufzuweichen
 - Deutsches QWERTZ-Layout mit Ä/Ö/Ü/ß auf dem Bildschirm plus physische Tastatur
 - Korrekte Behandlung wiederholter Buchstaben
 - **35.986 akzeptierte Lösungs- und Ratewörter**, darunter 620 Wörter mit ß
