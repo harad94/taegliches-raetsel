@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Perfectly Wrong: Erstelle eine Quizfrage mit einer glaubwürdigen Falschantwort und fordere andere per Link zum Mitraten heraus.">
+<title>Perfectly Wrong – Das glaubwürdige Quizduell</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#100e17;--surface:#1b1725;--surface-2:#272132;--border:#4b3d5e;--text:#fffefd;
+  --text-dim:#c0b5cb;--accent:#ff5c8a;--accent-hover:#ff7da3;--correct:#2dc98a;--wrong:#ff5c8a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+[hidden]{display:none!important;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 50% -20%,#392043 0,var(--bg) 50%);color:var(--text);min-height:100vh;padding:0 16px 28px;}
+button,input,textarea{font:inherit;}
+button{cursor:pointer;}
+button:disabled{cursor:not-allowed;opacity:.5;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent-hover);outline-offset:3px;}
+.topbar{max-width:760px;margin:auto;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--border);}
+.brand{color:var(--text);font-size:.78rem;font-weight:800;letter-spacing:.12em;}
+.topnav{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;font-weight:700;}
+main{max-width:760px;margin:auto;}
+.hero{padding:34px 0 24px;text-align:center;}
+.eyebrow{display:inline-block;padding:6px 11px;border:1px solid var(--border);border-radius:999px;background:rgba(255,92,138,.08);color:var(--accent);font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;}
+h1{margin-top:12px;font-size:clamp(2rem,7vw,3.8rem);line-height:1.05;letter-spacing:.02em;}
+h1 span{color:var(--accent);}
+.hero p{max-width:620px;margin:14px auto 0;color:var(--text-dim);line-height:1.6;}
+.card{padding:24px;border:1px solid var(--border);border-radius:18px;background:rgba(27,23,37,.97);box-shadow:0 18px 45px rgba(0,0,0,.2);}
+.card+.card{margin-top:16px;}
+.card h2{font-size:1.35rem;line-height:1.35;}
+.card-intro{margin-top:8px;color:var(--text-dim);font-size:.9rem;line-height:1.6;}
+form{margin-top:20px;}
+.field{margin-top:16px;}
+.field:first-child{margin-top:0;}
+label.field-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;font-size:.82rem;font-weight:800;}
+label.field-label span{color:var(--text-dim);font-size:.72rem;font-weight:500;}
+input,textarea{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text);line-height:1.45;}
+textarea{min-height:92px;resize:vertical;}
+input::placeholder,textarea::placeholder{color:#8f829c;}
+input:focus,textarea:focus{border-color:var(--accent);}
+.hint{margin-top:7px;color:var(--text-dim);font-size:.75rem;line-height:1.5;}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);font-size:.86rem;font-weight:800;text-align:center;}
+.btn:hover:not(:disabled){border-color:var(--accent);text-decoration:none;}
+.btn-primary{border-color:var(--accent);background:var(--accent);color:#1a0c13;}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);}
+.btn-quiet{background:transparent;color:var(--text-dim);}
+.message{display:none;margin-top:16px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:.86rem;line-height:1.5;}
+.message.show{display:block;}
+.message.error{border-color:var(--wrong);background:rgba(255,92,138,.09);color:#ffb1c6;}
+.message.success{border-color:var(--correct);background:rgba(45,201,138,.09);color:#9aebca;}
+.message.info{border-color:var(--accent);background:rgba(255,92,138,.08);color:var(--text);}
+.share-card{border-color:var(--correct);}
+.copy-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:18px;}
+.copy-row input{font-size:.78rem;color:var(--text-dim);text-overflow:ellipsis;}
+.author-badge{margin-bottom:12px;}
+.question{overflow-wrap:anywhere;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.45;}
+.answer-prompt{margin-top:8px;color:var(--text-dim);}
+.answer-list{display:grid;gap:12px;}
+.answer-option{position:relative;display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;padding:16px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2);cursor:pointer;}
+.answer-option:hover{border-color:var(--accent);}
+.answer-option:has(input:checked){border-color:var(--accent);background:rgba(255,92,138,.09);box-shadow:inset 0 0 0 1px var(--accent);}
+.answer-option:has(input:focus-visible){outline:3px solid var(--accent-hover);outline-offset:3px;}
+.answer-option input{position:absolute;width:1px;height:1px;opacity:0;}
+.answer-letter{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--border);border-radius:50%;color:var(--accent);font-weight:900;}
+.answer-text{overflow-wrap:anywhere;line-height:1.5;}
+.answer-option.correct{border-color:var(--correct);background:rgba(45,201,138,.09);}
+.answer-option.correct .answer-letter{border-color:var(--correct);color:var(--correct);}
+.answer-option.fake{border-color:var(--accent);}
+.answer-option.selected::after{content:"Deine Wahl";position:absolute;top:-9px;right:12px;padding:3px 7px;border-radius:999px;background:var(--text);color:var(--bg);font-size:.62rem;font-weight:800;}
+.answer-tag{display:block;margin-top:6px;color:var(--text-dim);font-size:.72rem;font-weight:700;}
+.answer-option.correct .answer-tag{color:var(--correct);}
+.result-card{text-align:center;}
+.result-icon{font-size:2.5rem;}
+.result-card h2{margin-top:8px;}
+.result-card.correct h2{color:var(--correct);}
+.result-card.wrong h2{color:var(--accent);}
+.result-text{margin-top:9px;color:var(--text-dim);line-height:1.6;}
+.reveal-list{display:grid;gap:10px;margin-top:18px;text-align:left;}
+.reveal-item{padding:13px 15px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);}
+.reveal-item.correct{border-color:var(--correct);}
+.reveal-item.fake{border-color:var(--accent);}
+.reveal-item strong,.reveal-item span{display:block;}
+.reveal-item span{margin-top:5px;overflow-wrap:anywhere;line-height:1.5;}
+.reveal-label{color:var(--text-dim);font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;}
+.help{margin-top:16px;padding:16px 20px;border:1px solid var(--border);border-radius:14px;color:var(--text-dim);font-size:.83rem;line-height:1.6;}
+.help summary{color:var(--text);font-weight:800;cursor:pointer;}
+.help p+p{margin-top:8px;}
+footer{max-width:760px;margin:20px auto 0;color:var(--text-dim);font-size:.74rem;line-height:1.6;text-align:center;}
+@media(max-width:520px){
+  body{padding:0 10px 22px;}
+  .topbar{min-height:60px;}
+  .brand{font-size:.66rem;}
+  .topnav{gap:9px;font-size:.7rem;}
+  .hero{padding:26px 0 18px;}
+  .card{padding:18px;}
+  .copy-row{grid-template-columns:1fr;}
+  .answer-option{grid-template-columns:36px 1fr;padding:14px;gap:10px;}
+  .answer-letter{width:36px;height:36px;}
+}
+@media(prefers-reduced-motion:no-preference){
+  .btn,.answer-option{transition:border-color .15s,background .15s,transform .15s;}
+  .btn-primary:hover:not(:disabled){transform:translateY(-1px);}
+  .result-card{animation:reveal .3s ease-out;}
+  @keyframes reveal{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">TÄGLICHE RÄTSEL</a>
+  <nav class="topnav" aria-label="Andere Spiele">
+    <a href="index.html">Zimmer</a>
+    <a href="wordle.html">Wortsieb</a>
+    <a href="mordogramm.html">Mordogramm</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Zu zweit oder in der Runde · per Link</div>
+    <h1>PERFECTLY <span>WRONG</span></h1>
+    <p>Denke dir eine glaubwürdige Antwort aus. Deine Mitspieler müssen raten, welche Antwort echt ist – und welche du dir ausgedacht hast.</p>
+  </section>
+  <div class="message" id="protocolNotice" role="status"></div>
+  <div class="message" id="message" role="alert" aria-live="polite"></div>
+
+  <section id="creatorView">
+    <div class="card">
+      <h2>Deine Runde erstellen</h2>
+      <p class="card-intro">Du kennst die richtige Antwort und lieferst eine ebenso überzeugende Falschantwort. Aus beidem wird ein persönlicher Duell-Link.</p>
+      <form id="creatorForm" novalidate autocomplete="off">
+        <div class="field">
+          <label class="field-label" for="authorName">Dein Name <span>optional · maximal 40 Zeichen</span></label>
+          <input id="authorName" name="authorName" type="text" maxlength="40" autocomplete="nickname" placeholder="Damit alle wissen, wessen Antwort sie raten">
+        </div>
+        <div class="field">
+          <label class="field-label" for="question">Deine Quizfrage <span>maximal 200 Zeichen</span></label>
+          <textarea id="question" name="question" maxlength="200" required placeholder="Zum Beispiel: Welcher Planet ist der Sonne am nächsten?"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="correctAnswer">Richtige Antwort <span>maximal 120 Zeichen</span></label>
+          <input id="correctAnswer" name="correctAnswer" type="text" maxlength="120" required autocomplete="off" placeholder="Die echte Lösung">
+        </div>
+        <div class="field">
+          <label class="field-label" for="fakeAnswer">Deine glaubwürdige Falschantwort <span>maximal 120 Zeichen</span></label>
+          <input id="fakeAnswer" name="fakeAnswer" type="text" maxlength="120" required autocomplete="off" placeholder="Klingt möglich, ist aber falsch">
+          <p class="hint">Je plausibler sie klingt, desto schwieriger wird es für deine Mitspieler.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Duell-Link erzeugen</button>
+        </div>
+      </form>
+    </div>
+    <div class="card share-card" id="shareCard" hidden>
+      <h2>Dein Duell-Link ist fertig</h2>
+      <p class="card-intro">Schicke ihn per Messenger an deinen Mann oder in eure Spielrunde. Die Antworten werden vor dem Teilen zufällig als A und B verteilt.</p>
+      <div class="copy-row">
+        <input id="shareUrl" type="text" readonly aria-label="Erzeugter Duell-Link">
+        <button class="btn btn-primary" id="copyLink" type="button">Link kopieren</button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="shareLink" type="button" hidden>Link teilen …</button>
+        <a class="btn" id="testLink" href="#" target="_blank" rel="noopener">Testrunde öffnen</a>
+        <a class="btn btn-quiet" id="newRoundCreator" href="perfectly-wrong.html">Neue Runde</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="playerView" hidden>
+    <div class="card">
+      <div class="eyebrow author-badge" id="authorBadge"></div>
+      <h2 class="question" id="playerQuestion"></h2>
+      <p class="answer-prompt">Welche Antwort ist die echte? Wähle A oder B.</p>
+      <form id="answerForm" novalidate>
+        <div class="answer-list" id="answers"></div>
+        <div class="actions">
+          <button class="btn btn-primary" id="submitAnswer" type="submit">Antwort prüfen</button>
+        </div>
+      </form>
+    </div>
+    <div class="card result-card" id="resultCard" hidden>
+      <div class="result-icon" id="resultIcon"></div>
+      <h2 id="resultTitle"></h2>
+      <p class="result-text" id="resultText"></p>
+      <div class="reveal-list" id="revealAnswers"></div>
+      <div class="actions">
+        <button class="btn" id="copyResult" type="button">Ergebnis kopieren</button>
+        <a class="btn btn-primary" id="newRoundPlayer" href="perfectly-wrong.html">Eigene Runde erstellen</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="invalidView" hidden>
+    <h2>Dieser Duell-Link passt nicht</h2>
+    <p class="card-intro">Der Link ist beschädigt, unvollständig oder verwendet eine unbekannte Version. Bitte lass dir einen neuen Link schicken.</p>
+    <div class="actions">
+      <a class="btn btn-primary" id="invalidNewRound" href="perfectly-wrong.html">Eigene Runde erstellen</a>
+    </div>
+  </section>
+
+  <details class="help">
+    <summary>So funktioniert das Link-Duell</summary>
+    <p><strong>Erstellen:</strong> Du gibst Frage, richtige Antwort und deine Falschantwort ein. Die App mischt beide Antworten und codiert die Runde in den Link.</p>
+    <p><strong>Mitspielen:</strong> Wer den Link öffnet, sieht nur die Frage und die Antworten A und B. Nach der Wahl werden die echte und die erfundene Antwort aufgelöst.</p>
+    <p><strong>Datenschutz:</strong> Die Antworten stehen codiert im URL-Fragment und werden von der App nicht in einer Datenbank gespeichert. Codiert ist aber nicht verschlüsselt: Teile den Link nur mit deinen Mitspielern.</p>
+  </details>
+  <noscript><p class="message error show">Für Perfectly Wrong wird JavaScript benötigt.</p></noscript>
+</main>
+<footer>Perfectly Wrong · ein eigenständiger Link-Prototyp ohne Konto, Tracking oder externe Abhängigkeiten</footer>
+<script src="perfectly-wrong-core.js"></script>
+<script src="perfectly-wrong.js"></script>
+</body>
+</html>
