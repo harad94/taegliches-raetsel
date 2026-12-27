@@ -1,6 +1,6 @@
-# Tägliche Rätsel: Das tägliche Zimmer & Wortsieb 🚪🟩
+# Tägliche Rätsel: Zimmer, Wortsieb & Mordogramm 🚪🟩🔎
 
-Zwei eigenständige Spiele in einem Repository. Der Spielbetrieb benötigt keinen Build und keine externen Laufzeit-Abhängigkeiten.
+Drei eigenständige Spiele in einem Repository. Der Spielbetrieb benötigt keinen Build und keine externen Laufzeit-Abhängigkeiten.
 
 ## Das tägliche Zimmer 🚪
 
@@ -42,13 +42,31 @@ Ein deutsches **Worträtsel mit sieben Buchstaben**, als eigener Spielmodus unte
 
 Über den Link **„Wortsieb · 7 Buchstaben“** auf der Startseite erreichbar; von dort führt ein Link zurück zum täglichen Zimmer. Quellen, Filterregeln und Grenzen der freien Wortliste sind in [`WORTLISTE.md`](WORTLISTE.md) dokumentiert.
 
+## Mordogramm: Wortcodes & Beweisbilder 🔎
+
+Ein spielbarer Prototyp, der **Kreuzworträtsel und Nonogramme in einen Kriminalfall verzahnt**.
+
+- **3 aufeinander aufbauende Fälle** mit Nonogrammen in 5 × 5, 6 × 6 und 7 × 7
+- Richtige Kreuzworträtsel-Lösungen erzeugen über ihre Buchstabensumme **Wortcodes**, die Zeilenhinweise, Spaltenhinweise und Täterakte freischalten
+- Nonogramme lassen sich per Klick zwischen leer, gefüllt und ×-Markierung umschalten
+- Jedes Beweisbild hat rechnerisch geprüft **genau eine Lösung**
+- Das sichtbare Pixelbild und der entschlüsselte Hinweis führen zur abschließenden Anklage
+- Tastaturbedienung, responsive Darstellung und lokaler Spielstand im `localStorage`
+- Reines HTML/CSS/JavaScript ohne Packages, Build oder externe Laufzeit-Abhängigkeiten
+
+Über den Link **„Mordogramm · Prototyp“** auf der Startseite erreichbar. Die Rätseldaten und die separat prüfbare Spiellogik liegen in [`mordogramm-core.js`](mordogramm-core.js), die Oberfläche in [`mordogramm.html`](mordogramm.html) und [`mordogramm.js`](mordogramm.js).
+
 ## Technik
 
 - Reines HTML/CSS/JavaScript, responsiv für Handy und Desktop
 - `index.html`: Das tägliche Zimmer
 - `wordle.html`: Wortsieb mit 7 Buchstaben
+- `mordogramm.html`: Mordogramm-Prototyp mit drei Fällen
+- `mordogramm-core.js`: Rätseldaten und testbare Spiellogik für Mordogramm
+- `mordogramm.js`: Bedienoberfläche und lokaler Spielstand für Mordogramm
 - `wordlist.js`: erzeugte Lösungs- und Ratewörter
 - `scripts/`: Wortlisten-Generator, kuratierte Lösungen und lokale Sperrliste
+- `tests/mordogramm.test.js`: Tests für Rätseldaten, Wortcodes, Nonogramme und lokale Referenzen
 - Illustrationen als Inline-SVG mit CSS-Animationen, ohne Bilddateien oder Zusatzbibliotheken
 - Das Spiel selbst benötigt keine Packages, keinen Build und keine Laufzeit-Abhängigkeiten
 - Tägliche Wörter werden deterministisch aus dem UTC-Datum abgeleitet
@@ -57,12 +75,21 @@ Ein deutsches **Worträtsel mit sieben Buchstaben**, als eigener Spielmodus unte
 
 ## Lokal starten
 
-Einfach `index.html` oder `wordle.html` im Browser öffnen, oder:
+Einfach `index.html`, `wordle.html` oder `mordogramm.html` im Browser öffnen, oder:
 
 ```bash
 python3 -m http.server 8000
 # Das tägliche Zimmer: http://localhost:8000/
 # Wortsieb:            http://localhost:8000/wordle.html
+# Mordogramm:          http://localhost:8000/mordogramm.html
+```
+
+## Tests
+
+Für die Mordogramm-Tests wird Node.js ohne zusätzliche Packages verwendet:
+
+```bash
+node --test tests/mordogramm.test.js
 ```
 
 ## Online
@@ -70,4 +97,4 @@ python3 -m http.server 8000
 Läuft via GitHub Pages unter `https://<user>.github.io/taegliches-raetsel/`
 (Settings → Pages → Deploy from a branch → `main` / `/ (root)`).
 
-Wortsieb ist dann unter `https://<user>.github.io/taegliches-raetsel/wordle.html` erreichbar.
+Wortsieb ist dann unter `https://<user>.github.io/taegliches-raetsel/wordle.html` erreichbar, Mordogramm unter `https://<user>.github.io/taegliches-raetsel/mordogramm.html`.
