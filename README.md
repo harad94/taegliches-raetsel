@@ -1,6 +1,6 @@
-# Tägliche Rätsel: Zimmer, Wortsieb & Mordogramm 🚪🟩🔎
+# Tägliche Rätsel: Zimmer, Wortsieb, Mordogramm & Perfectly Wrong 🚪🟩🔎🎭
 
-Drei eigenständige Spiele in einem Repository. Der Spielbetrieb benötigt keinen Build und keine externen Laufzeit-Abhängigkeiten.
+Vier eigenständige Spiele in einem Repository. Der Spielbetrieb benötigt keinen Build und keine externen Laufzeit-Abhängigkeiten.
 
 ## Das tägliche Zimmer 🚪
 
@@ -56,6 +56,20 @@ Ein spielbarer Prototyp, der **Kreuzworträtsel und Nonogramme in einen Kriminal
 
 Über den Link **„Mordogramm · Prototyp“** auf der Startseite erreichbar. Die Rätseldaten und die separat prüfbare Spiellogik liegen in [`mordogramm-core.js`](mordogramm-core.js), die Oberfläche in [`mordogramm.html`](mordogramm.html) und [`mordogramm.js`](mordogramm.js).
 
+## Perfectly Wrong: Das glaubwürdige Quizduell 🎭
+
+Ein Link-Spiel für zwei oder mehr Mitspieler nach dem Prinzip, eine möglichst glaubwürdige Falschantwort zu erfinden.
+
+- Die erstellende Person gibt **eigene Quizfrage, richtige Antwort, erfundene Antwort und optional ihren Namen** ein
+- Die App verteilt beide Antworten zufällig auf **A und B** und codiert die Runde in das URL-Fragment
+- Der Link lässt sich kopieren oder über das System-Teilenmenü verschicken
+- Mitspieler wählen die echte Antwort; danach werden **richtige und erfundene Antwort aufgelöst**
+- Das Ergebnis kann kopiert und an die erstellende Person zurückgeschickt werden
+- Keine Konten, Datenbank, Antwort-Speicherung oder externen Abhängigkeiten
+- Die Antworten sind im Link **codiert, nicht verschlüsselt**; der Link ist daher nur für die eigene Spielrunde gedacht
+
+Über den Link **„Perfectly Wrong“** auf der Startseite erreichbar. Die Link-Logik liegt in [`perfectly-wrong-core.js`](perfectly-wrong-core.js), die Oberfläche in [`perfectly-wrong.html`](perfectly-wrong.html) und [`perfectly-wrong.js`](perfectly-wrong.js).
+
 ## Technik
 
 - Reines HTML/CSS/JavaScript, responsiv für Handy und Desktop
@@ -64,9 +78,13 @@ Ein spielbarer Prototyp, der **Kreuzworträtsel und Nonogramme in einen Kriminal
 - `mordogramm.html`: Mordogramm-Prototyp mit drei Fällen
 - `mordogramm-core.js`: Rätseldaten und testbare Spiellogik für Mordogramm
 - `mordogramm.js`: Bedienoberfläche und lokaler Spielstand für Mordogramm
+- `perfectly-wrong.html`: Generator und Abstimmungsseite für Perfectly Wrong
+- `perfectly-wrong-core.js`: Validierung, Antwortenmischung und Link-Codierung
+- `perfectly-wrong.js`: Link-Versand, Abstimmung und Ergebnisauflösung
 - `wordlist.js`: erzeugte Lösungs- und Ratewörter
 - `scripts/`: Wortlisten-Generator, kuratierte Lösungen und lokale Sperrliste
 - `tests/mordogramm.test.js`: Tests für Rätseldaten, Wortcodes, Nonogramme und lokale Referenzen
+- `tests/perfectly-wrong.test.js`: Tests für Validierung, Link-Codierung und Rundenverlauf
 - Illustrationen als Inline-SVG mit CSS-Animationen, ohne Bilddateien oder Zusatzbibliotheken
 - Das Spiel selbst benötigt keine Packages, keinen Build und keine Laufzeit-Abhängigkeiten
 - Tägliche Wörter werden deterministisch aus dem UTC-Datum abgeleitet
@@ -75,21 +93,22 @@ Ein spielbarer Prototyp, der **Kreuzworträtsel und Nonogramme in einen Kriminal
 
 ## Lokal starten
 
-Einfach `index.html`, `wordle.html` oder `mordogramm.html` im Browser öffnen, oder:
+Einfach `index.html`, `wordle.html`, `mordogramm.html` oder `perfectly-wrong.html` im Browser öffnen, oder:
 
 ```bash
 python3 -m http.server 8000
 # Das tägliche Zimmer: http://localhost:8000/
 # Wortsieb:            http://localhost:8000/wordle.html
 # Mordogramm:          http://localhost:8000/mordogramm.html
+# Perfectly Wrong:     http://localhost:8000/perfectly-wrong.html
 ```
 
 ## Tests
 
-Für die Mordogramm-Tests wird Node.js ohne zusätzliche Packages verwendet:
+Für die Tests wird Node.js ohne zusätzliche Packages verwendet:
 
 ```bash
-node --test tests/mordogramm.test.js
+node --test tests/*.test.js
 ```
 
 ## Online
@@ -97,4 +116,4 @@ node --test tests/mordogramm.test.js
 Läuft via GitHub Pages unter `https://<user>.github.io/taegliches-raetsel/`
 (Settings → Pages → Deploy from a branch → `main` / `/ (root)`).
 
-Wortsieb ist dann unter `https://<user>.github.io/taegliches-raetsel/wordle.html` erreichbar, Mordogramm unter `https://<user>.github.io/taegliches-raetsel/mordogramm.html`.
+Wortsieb ist dann unter `https://<user>.github.io/taegliches-raetsel/wordle.html` erreichbar, Mordogramm unter `https://<user>.github.io/taegliches-raetsel/mordogramm.html` und Perfectly Wrong unter `https://<user>.github.io/taegliches-raetsel/perfectly-wrong.html`.
