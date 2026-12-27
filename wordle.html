@@ -7,14 +7,14 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#0f0e17; --surface:#1a1825; --surface-2:#252231; --border:#3a3550;
-  --text:#fffffe; --text-dim:#a7a9be; --accent:#ff8906; --accent-hover:#ff9f3a;
+  --bg:#0f0e17; --surface:#1a1825; --surface-2:#252231; --border:#4a445f;
+  --text:#fffffe; --text-dim:#b9b5c9; --accent:#ff8906; --accent-hover:#ff9f3a;
   --correct:#2cb67d; --present:#c9b458; --absent:#3a3550; --wrong:#e53170;
-  --cell:min(54px,calc((100vw - 78px)/7));
+  --cell:min(52px,calc((100vw - 96px)/7));
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 [hidden]{display:none!important;}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:14px 12px 24px;display:flex;flex-direction:column;align-items:center;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at 50% 0,#211b35 0,var(--bg) 58%);color:var(--text);min-height:100vh;padding:14px 12px 24px;display:flex;flex-direction:column;align-items:center;}
 header,main,footer{width:100%;max-width:520px;}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 0 16px;border-bottom:1px solid var(--border);}
 h1{font-size:1.25rem;letter-spacing:.08em;text-align:center;white-space:nowrap;}
@@ -24,11 +24,13 @@ a:hover{text-decoration:underline;}
 .back-link{font-size:.8rem;font-weight:700;justify-self:start;}
 .streak{justify-self:end;font-size:.85rem;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:6px 10px;white-space:nowrap;}
 .subtitle{text-align:center;color:var(--text-dim);font-size:.85rem;margin:16px 0 14px;}
-.board{display:grid;grid-template-rows:repeat(6,auto);gap:6px;width:max-content;margin:0 auto;}
+.board{display:grid;grid-template-rows:repeat(7,auto);gap:6px;width:max-content;margin:0 auto;padding:8px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:14px;box-shadow:0 14px 35px rgba(0,0,0,.2);}
 .row{display:grid;grid-template-columns:repeat(7,var(--cell));gap:6px;}
 .row.shake{animation:shake .4s;}
-.cell{width:var(--cell);height:var(--cell);border:2px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.15rem,5vw,1.65rem);font-weight:800;text-transform:uppercase;background:var(--surface);transition:background .15s,border-color .15s;}
-.cell.filled{border-color:var(--text-dim);animation:pop .1s;}
+.cell{position:relative;width:var(--cell);height:var(--cell);border:2px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.15rem,5vw,1.65rem);font-weight:800;text-transform:uppercase;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:background .15s,border-color .15s,transform .15s;}
+.cell.filled{border-color:var(--text-dim);animation:pop .1s;transform:translateY(-1px);}
+.cell.fixed{box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 0 14px rgba(44,182,125,.22);}
+.cell.fixed::after{content:"🔒";position:absolute;top:2px;right:3px;font-size:.5rem;line-height:1;}
 .cell.correct{background:var(--correct);border-color:var(--correct);color:var(--bg);}
 .cell.present{background:var(--present);border-color:var(--present);color:var(--bg);}
 .cell.absent{background:var(--absent);border-color:var(--absent);color:var(--text-dim);}
@@ -39,13 +41,17 @@ a:hover{text-decoration:underline;}
 .message.error{background:var(--wrong);color:var(--text);}
 .keyboard{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:4px;touch-action:manipulation;}
 .kb-row{display:flex;gap:5px;width:100%;justify-content:center;}
-.key{flex:1;min-width:0;height:54px;padding:0 2px;border:0;border-radius:6px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:clamp(.68rem,2.8vw,.95rem);font-weight:800;text-transform:uppercase;cursor:pointer;}
+.key{flex:1;min-width:0;height:52px;padding:0 2px;border:1px solid #5d5675;border-radius:8px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:clamp(.68rem,2.8vw,.95rem);font-weight:800;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 0 #17141f;transition:background .15s,border-color .15s,transform .15s,filter .15s;}
 .key.wide{flex:1.55;font-size:clamp(.55rem,2.2vw,.72rem);}
-.key:hover{filter:brightness(1.15);}
-.key.correct{background:var(--correct);color:var(--bg);}
-.key.present{background:var(--present);color:var(--bg);}
-.key.absent{background:var(--absent);color:var(--text-dim);}
-.result{margin-top:14px;padding:20px 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;text-align:center;}
+.key.unused{background:#3d3752;border-color:#77708e;color:#fff;}
+.key.unused:hover{background:#514a68;border-color:#9a91b5;transform:translateY(-1px);filter:brightness(1.08);}
+.key.correct{background:var(--correct);border-color:#83e2ba;color:var(--bg);}
+.key.present{background:var(--present);border-color:#f0d77b;color:var(--bg);}
+.key.absent{background:#12101a;border-color:#2d283b;color:#777184;text-decoration:line-through;box-shadow:none;cursor:not-allowed;}
+.key:disabled{cursor:not-allowed;}
+.key:disabled:not(.absent){opacity:.62;}
+.key:focus-visible,.share-button:focus-visible,summary:focus-visible{outline:2px solid var(--accent-hover);outline-offset:3px;}
+.result{margin-top:14px;padding:20px 16px;background:linear-gradient(145deg,#252033,var(--surface));border:1px solid var(--border);border-radius:14px;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.2);}
 .result h2{font-size:1.35rem;margin-bottom:8px;}
 .result p{color:var(--text-dim);line-height:1.5;margin-bottom:16px;}
 .result p strong{color:var(--text);letter-spacing:.12em;}
@@ -54,8 +60,12 @@ a:hover{text-decoration:underline;}
 .stat strong{display:block;color:var(--accent);font-size:1.35rem;}
 .stat span{display:block;color:var(--text-dim);font-size:.62rem;text-transform:uppercase;letter-spacing:.04em;margin-top:3px;}
 button{font-family:inherit;}
-.share-button{padding:12px 24px;border:0;border-radius:10px;background:var(--accent);color:var(--bg);font-size:.95rem;font-weight:800;cursor:pointer;}
-.share-button:hover{background:var(--accent-hover);}
+.share-button{padding:12px 24px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-hover));color:var(--bg);font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 5px 16px rgba(255,137,6,.2);}
+.share-button:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.rule-hint{margin:-6px 0 12px;padding:7px 12px;color:var(--text-dim);font-size:.74rem;line-height:1.45;text-align:center;background:rgba(255,137,6,.07);border:1px solid rgba(255,137,6,.2);border-radius:999px;}
+.give-up-button{display:block;margin:14px auto 0;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-dim);font-family:inherit;font-size:.75rem;cursor:pointer;}
+.give-up-button:hover{color:var(--text);border-color:var(--wrong);}
+.give-up-button.confirm{color:var(--wrong);border-color:var(--wrong);}
 .help{margin-top:18px;color:var(--text-dim);font-size:.88rem;line-height:1.6;}
 .help summary{color:var(--text);font-weight:700;cursor:pointer;}
 .help p{margin-top:10px;}
@@ -74,6 +84,11 @@ footer{margin-top:22px;text-align:center;font-size:.8rem;line-height:1.6;}
   .key{height:50px;}
   .kb-row{gap:3px;}
   .row,.board{gap:4px;}
+  .board{padding:6px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .cell,.key,.share-button{transition:none!important;}
+  .row.shake,.cell.filled{animation:none!important;}
 }
 </style>
 </head>
@@ -84,10 +99,12 @@ footer{margin-top:22px;text-align:center;font-size:.8rem;line-height:1.6;}
   <div class="streak" title="Aktuelle Serie">🔥 <span id="streak">0</span></div>
 </header>
 <main>
-  <div class="subtitle" id="subtitle">Tägliches deutsches Wort · 7 Buchstaben · 6 Versuche</div>
-  <div class="board" id="board" aria-label="Rategitter"></div>
+  <div class="subtitle" id="subtitle">Tägliches deutsches Wort · 7 Buchstaben · 7 Versuche</div>
+  <div class="rule-hint">🔒 Grüne Positionen werden fixiert · graue Tasten sind gesperrt</div>
+  <div class="board" id="board" role="grid" aria-label="Rategitter"></div>
   <div class="message" id="message" role="status" aria-live="polite"></div>
   <div class="keyboard" id="keyboard" aria-label="Tastatur"></div>
+  <button type="button" class="give-up-button" id="giveUpButton">Aufgeben</button>
   <section class="result" id="result" hidden>
     <h2 id="resultTitle"></h2>
     <p id="resultText"></p>
@@ -101,7 +118,8 @@ footer{margin-top:22px;text-align:center;font-size:.8rem;line-height:1.6;}
   </section>
   <details class="help">
     <summary>So wird gespielt</summary>
-    <p>Errate das tägliche deutsche Wort in sechs Versuchen. Jeder Versuch muss ein gültiges Wort mit sieben Buchstaben aus der Wortliste des Spiels sein. Nach jedem Versuch zeigen die Farben der Kacheln, wie nah du dran bist.</p>
+    <p>Errate das tägliche deutsche Wort in sieben Versuchen. Jeder Versuch muss ein gültiges Wort mit sieben Buchstaben aus der Wortliste des Spiels sein. Nach jedem Versuch zeigen die Farben der Kacheln, wie nah du dran bist.</p>
+    <p>Grüne Positionen werden in den nächsten Reihen automatisch eingesetzt und mit einem Schloss markiert. Nur die freien Positionen kannst du noch verändern. Graue Tasten sind gesperrt. Gelbe Tasten bleiben nutzbar, weil der Buchstabe im Lösungswort vorkommt. Grüne Tasten bleiben für weitere, noch nicht fixierte Vorkommen desselben Buchstabens offen. Mit „Aufgeben“ kannst du eine festgefahrene Runde nach einer kurzen Rückfrage beenden und die Lösung anzeigen.</p>
     <div class="examples">
       <div class="example"><b class="correct">A</b><span>ist im Wort und an der richtigen Stelle.</span></div>
       <div class="example"><b class="present">B</b><span>ist im Wort, aber an der falschen Stelle.</span></div>
@@ -115,7 +133,7 @@ footer{margin-top:22px;text-align:center;font-size:.8rem;line-height:1.6;}
 <script>
 "use strict";
 const WORD_LENGTH=7;
-const MAX_GUESSES=6;
+const MAX_GUESSES=7;
 const EPOCH_UTC=Date.UTC(2025,0,1);
 const SHARE_URL="https://harad94.github.io/taegliches-raetsel/wordle.html";
 function normalizeLetters(value){
@@ -138,6 +156,8 @@ const message=document.getElementById("message");
 const result=document.getElementById("result");
 const shareButton=document.getElementById("shareButton");
 let messageTimer;
+let giveUpArmed=false;
+let giveUpTimer;
 let rows=[];
 let keys=new Map();
 function loadJSON(key,fallback){
@@ -154,19 +174,55 @@ function storeJSON(key,value){
   }catch{
   }
 }
+function emptyCurrent(){
+  return Array(WORD_LENGTH).fill("");
+}
 function freshGame(){
-  return {guesses:[],current:"",status:"playing"};
+  return {guesses:[],current:emptyCurrent(),status:"playing",gaveUp:false};
+}
+function normalizeCell(value){
+  if(typeof value!=="string")return"";
+  const normalized=normalizeLetters(value).replace(/[^A-ZÄÖÜẞ]/g,"");
+  return Array.from(normalized)[0]||"";
+}
+function fixedPositions(guesses){
+  const fixed=Array(WORD_LENGTH).fill("");
+  guesses.forEach(guess=>{
+    evaluateGuess(guess,answer).forEach((state,index)=>{
+      if(state==="correct")fixed[index]=guess[index];
+    });
+  });
+  return fixed;
 }
 function loadGame(){
   const saved=loadJSON(gameKey,null);
   if(!saved||!Array.isArray(saved.guesses))return freshGame();
+  const guesses=saved.guesses.filter(guess=>typeof guess==="string").map(normalizeLetters).filter(guess=>/^[A-ZÄÖÜẞ]{7}$/.test(guess)).slice(0,MAX_GUESSES);
+  const fixed=fixedPositions(guesses);
+  const current=emptyCurrent();
+  if(Array.isArray(saved.current)){
+    saved.current.slice(0,WORD_LENGTH).map(normalizeCell).forEach((letter,index)=>{current[index]=letter;});
+  }else if(typeof saved.current==="string"){
+    const legacy=normalizeLetters(saved.current).replace(/[^A-ZÄÖÜẞ]/g,"");
+    let legacyIndex=0;
+    for(let index=0;index<WORD_LENGTH;index++){
+      if(!fixed[index]&&legacyIndex<legacy.length)current[index]=legacy[legacyIndex++];
+    }
+  }
+  fixed.forEach((letter,index)=>{if(letter)current[index]=letter;});
   return {
-    guesses:saved.guesses.filter(guess=>typeof guess==="string").map(normalizeLetters).filter(guess=>/^[A-ZÄÖÜẞ]{7}$/.test(guess)).slice(0,MAX_GUESSES),
-    current:typeof saved.current==="string"?normalizeLetters(saved.current).replace(/[^A-ZÄÖÜẞ]/g,"").slice(0,WORD_LENGTH):"",
-    status:["playing","won","lost"].includes(saved.status)?saved.status:"playing"
+    guesses,
+    current,
+    status:["playing","won","lost"].includes(saved.status)?saved.status:"playing",
+    gaveUp:saved.gaveUp===true
   };
 }
 let game=loadGame();
+function syncFixedCells(){
+  const fixed=fixedPositions(game.guesses);
+  fixed.forEach((letter,index)=>{if(letter)game.current[index]=letter;});
+  return fixed;
+}
 let stats=loadJSON(statsKey,{played:0,wins:0,streak:0,bestStreak:0,lastPlayed:null,lastWin:null});
 function saveGame(){
   storeJSON(gameKey,game);
@@ -188,13 +244,17 @@ function evaluateGuess(guess,target){
   return evaluation;
 }
 function buildBoard(){
+  board.setAttribute("aria-rowcount",MAX_GUESSES);
+  board.setAttribute("aria-colcount",WORD_LENGTH);
   for(let rowIndex=0;rowIndex<MAX_GUESSES;rowIndex++){
     const row=document.createElement("div");
     row.className="row";
+    row.setAttribute("role","row");
     const cells=[];
     for(let column=0;column<WORD_LENGTH;column++){
       const cell=document.createElement("div");
       cell.className="cell";
+      cell.setAttribute("role","gridcell");
       row.appendChild(cell);
       cells.push(cell);
     }
@@ -230,19 +290,33 @@ function keyboardStates(){
   });
   return states;
 }
-function renderBoard(){
+function renderBoard(fixed){
   rows.forEach((row,rowIndex)=>{
     const guess=game.guesses[rowIndex];
     const evaluation=guess?evaluateGuess(guess,answer):null;
     row.cells.forEach((cell,column)=>{
       cell.className="cell";
       cell.textContent="";
+      cell.removeAttribute("aria-label");
       if(guess){
         cell.textContent=guess[column];
         cell.classList.add(evaluation[column]);
-      }else if(rowIndex===game.guesses.length&&game.status==="playing"&&game.current[column]){
-        cell.textContent=game.current[column];
-        cell.classList.add("filled");
+        if(evaluation[column]==="correct")cell.classList.add("fixed");
+        const stateText={correct:"richtige Position, fixiert",present:"im Wort, andere Position",absent:"nicht im Wort"}[evaluation[column]];
+        cell.setAttribute("aria-label",guess[column]+": "+stateText);
+      }else if(rowIndex===game.guesses.length&&game.status==="playing"){
+        const fixedLetter=fixed[column];
+        const letter=fixedLetter||game.current[column];
+        if(letter){
+          cell.textContent=letter;
+          if(fixedLetter){
+            cell.classList.add("correct","fixed");
+            cell.setAttribute("aria-label",letter+": fixierte Position");
+          }else{
+            cell.classList.add("filled");
+            cell.setAttribute("aria-label",letter+": eingegebener Buchstabe");
+          }
+        }
       }
     });
   });
@@ -250,22 +324,43 @@ function renderBoard(){
 function renderKeyboard(){
   const states=keyboardStates();
   keys.forEach((key,value)=>{
-    key.classList.remove("correct","present","absent");
-    if(states[value])key.classList.add(states[value]);
-    key.disabled=game.status!=="playing";
+    const state=states[value];
+    key.classList.remove("correct","present","absent","unused");
+    if(state)key.classList.add(state);
+    else if(game.status==="playing")key.classList.add("unused");
+    key.disabled=game.status!=="playing"||state==="absent";
+    if(value==="ENTER"){
+      key.setAttribute("aria-label","Eingabe: Versuch absenden");
+      key.title="Versuch absenden";
+    }else if(value==="BACK"){
+      key.setAttribute("aria-label","Rücktaste: letzten freien Buchstaben löschen");
+      key.title="Letzten freien Buchstaben löschen";
+    }else{
+      const stateText={correct:"grün, Positionen fixiert, Taste für weitere Vorkommen verfügbar",present:"gelb, andere Position",absent:"grau, gesperrt"}[state]||"noch nicht verwendet";
+      key.setAttribute("aria-label",value+": "+stateText);
+      key.title=stateText;
+    }
   });
+}
+function resetGiveUp(){
+  clearTimeout(giveUpTimer);
+  giveUpArmed=false;
+  const button=document.getElementById("giveUpButton");
+  button.textContent="Aufgeben";
+  button.classList.remove("confirm");
 }
 function renderResult(){
   document.getElementById("streak").textContent=stats.streak;
+  document.getElementById("giveUpButton").hidden=game.status!=="playing";
   if(game.status==="playing"){
     result.hidden=true;
     return;
   }
   const won=game.status==="won";
-  const titles=["Unglaublich!","Ausgezeichnet!","Super!","Gut gemacht!","Stark!","Geschafft!"];
-  document.getElementById("resultTitle").textContent=won?titles[game.guesses.length-1]:"Guter Versuch!";
+  const titles=["Unglaublich!","Ausgezeichnet!","Super!","Gut gemacht!","Stark!","Geschafft!","Knapp geschafft!"];
+  document.getElementById("resultTitle").textContent=game.gaveUp?"Aufgegeben.":won?titles[game.guesses.length-1]:"Guter Versuch!";
   document.getElementById("resultText").innerHTML=won
-    ?`Gelöst in ${game.guesses.length}/6. Komm morgen für ein neues Wort wieder.`
+    ?`Gelöst in ${game.guesses.length}/${MAX_GUESSES}. Komm morgen für ein neues Wort wieder.`
     :`Das Wort war <strong>${answer}</strong>. Komm morgen für ein neues Wort wieder.`;
   document.getElementById("statPlayed").textContent=stats.played;
   document.getElementById("statWinRate").textContent=(stats.played?Math.round(stats.wins/stats.played*100):0)+"%";
@@ -274,7 +369,9 @@ function renderResult(){
   result.hidden=false;
 }
 function render(){
-  renderBoard();
+  resetGiveUp();
+  const fixed=syncFixedCells();
+  renderBoard(fixed);
   renderKeyboard();
   renderResult();
 }
@@ -310,10 +407,12 @@ function updateStats(){
 }
 function submitGuess(){
   if(game.status!=="playing")return;
-  const guess=game.current;
-  if(guess.length!==WORD_LENGTH){
+  resetGiveUp();
+  syncFixedCells();
+  const guess=game.current.join("");
+  if(game.current.some(letter=>!letter)){
     shakeCurrentRow();
-    showMessage("Nicht genug Buchstaben","error");
+    showMessage("Bitte alle freien Felder füllen","error");
     return;
   }
   if(!VALID_GUESSES.has(guess.toLowerCase())){
@@ -322,32 +421,49 @@ function submitGuess(){
     return;
   }
   game.guesses.push(guess);
-  game.current="";
+  game.current=emptyCurrent();
   if(guess===answer)game.status="won";
   else if(game.guesses.length===MAX_GUESSES)game.status="lost";
   if(game.status!=="playing")updateStats();
-  saveGame();
   render();
+  saveGame();
 }
 function handleKey(key){
   if(game.status!=="playing")return;
+  resetGiveUp();
+  const fixed=syncFixedCells();
   if(key==="ENTER"){
     submitGuess();
     return;
   }
   if(key==="BACK"){
-    game.current=game.current.slice(0,-1);
-  }else if(/^[A-ZÄÖÜẞ]$/.test(key)&&game.current.length<WORD_LENGTH){
-    game.current+=key;
-  }else{
+    for(let index=WORD_LENGTH-1;index>=0;index--){
+      if(!fixed[index]&&game.current[index]){
+        game.current[index]="";
+        saveGame();
+        render();
+        return;
+      }
+    }
     return;
   }
+  if(!/^[A-ZÄÖÜẞ]$/.test(key))return;
+  if(keyboardStates()[key]==="absent"){
+    showMessage("Dieser Buchstabe ist bereits ausgeschlossen","error");
+    return;
+  }
+  const index=game.current.findIndex((letter,position)=>!fixed[position]&&!letter);
+  if(index===-1){
+    showMessage("Reihe ist voll. Löschen oder absenden.","error");
+    return;
+  }
+  game.current[index]=key;
   saveGame();
   render();
 }
 function resultText(){
   const score=game.status==="won"?game.guesses.length:"X";
-  const lines=[`Wortsieb 7 #${puzzleNumber} ${score}/6`,""];
+  const lines=[`Wortsieb 7 #${puzzleNumber} ${score}/${MAX_GUESSES}`,""];
   game.guesses.forEach(guess=>{
     lines.push(evaluateGuess(guess,answer).map(state=>state==="correct"?"🟩":state==="present"?"🟨":"⬛").join(""));
   });
@@ -364,6 +480,25 @@ function fallbackCopy(text){
   document.execCommand("copy");
   textarea.remove();
 }
+document.getElementById("giveUpButton").addEventListener("click",()=>{
+  if(game.status!=="playing")return;
+  const button=document.getElementById("giveUpButton");
+  if(!giveUpArmed){
+    giveUpArmed=true;
+    button.textContent="Wirklich aufgeben?";
+    button.classList.add("confirm");
+    showMessage("Nochmal klicken, um die Runde zu beenden.","error");
+    clearTimeout(giveUpTimer);
+    giveUpTimer=setTimeout(resetGiveUp,4000);
+    return;
+  }
+  game.gaveUp=true;
+  game.status="lost";
+  game.current=emptyCurrent();
+  updateStats();
+  render();
+  saveGame();
+});
 shareButton.addEventListener("click",async()=>{
   const text=resultText();
   if(navigator.share){
@@ -383,6 +518,7 @@ shareButton.addEventListener("click",async()=>{
 });
 document.addEventListener("keydown",event=>{
   if(event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.key==="Enter"&&event.target.closest?.("button:not(.key), summary"))return;
   if(event.key==="Enter"){
     event.preventDefault();
     handleKey("ENTER");
@@ -393,7 +529,7 @@ document.addEventListener("keydown",event=>{
     handleKey(normalizeLetters(event.key));
   }
 });
-document.getElementById("subtitle").textContent=`#${puzzleNumber} · ${new Date(todayUtc).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})} · 7 Buchstaben · 6 Versuche`;
+document.getElementById("subtitle").textContent=`#${puzzleNumber} · ${new Date(todayUtc).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})} · 7 Buchstaben · ${MAX_GUESSES} Versuche`;
 buildBoard();
 buildKeyboard();
 render();
